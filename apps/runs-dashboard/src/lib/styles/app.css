@@ -1,0 +1,478 @@
+/* Global base styles. Design tokens live in tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* The status-bar strip of a home-screen web app. `black-translucent` in
+ * app.html runs the app edge to edge, so that strip belongs to the app and not
+ * to iOS; this paints it in the same fixed black as the manifest and the
+ * Android bars. It has no height in a browser tab (`env()` is 0 there). The
+ * fixed overlay stays above the page and matches the system bars, so the
+ * installed PWA keeps one black frame on every platform. */
+body::after {
+  content: "";
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 10000;
+  height: env(safe-area-inset-top, 0px);
+  background-color: var(--system-bar);
+  pointer-events: none;
+}
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--grad-page);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Shared helper for content that only assistive technology should read. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+main {
+  view-transition-name: page;
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: page-out var(--t-fast) both;
+}
+
+::view-transition-new(page) {
+  animation: page-in var(--t-fast) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--sp-1) * -1));
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--sp-1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(page),
+  ::view-transition-new(page) {
+    animation: none;
+  }
+}
+
+.section {
+  margin-top: var(--sp-6);
+}
+
+.section:first-of-type {
+  margin-top: 0;
+}
+
+.section-title {
+  margin-bottom: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+}
+
+.empty {
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+}
+
+.panel {
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.card {
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.metric dt {
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-medium);
+  color: var(--fg-faint);
+}
+
+.metric dd {
+  margin: var(--sp-1) 0 0;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  font-weight: var(--weight-regular);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--fs-sm);
+}
+
+.data-table thead th {
+  padding: 0 var(--sp-2) var(--sp-2);
+  border-bottom: var(--border-w) solid var(--border-strong);
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  color: var(--fg-faint);
+}
+
+/* Row-header cells in the body are data cells, not column headers: give them
+ * the same padding, border and type as the rest of the row. */
+.data-table td,
+.data-table tbody th {
+  padding: var(--sp-2);
+  border-bottom: var(--border-w) solid var(--border);
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: left;
+  color: inherit;
+}
+
+.data-table tbody tr {
+  transition: background var(--t-fast);
+}
+
+.data-table tbody tr:last-child td,
+.data-table tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+.data-table .num {
+  text-align: right;
+}
+
+.data-table [data-focused],
+.data-table [data-focus-visible] {
+  outline: 1px solid var(--accent-dim);
+  outline-offset: -1px;
+}
+
+.metric-unit,
+.metric-note {
+  font-size: var(--fs-sm);
+  color: var(--fg-faint);
+}
+
+.metric-unit {
+  margin-left: var(--sp-0);
+  letter-spacing: 0;
+}
+
+.metric-note {
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-0) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--tag-bg);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.badge.race {
+  background: var(--race-soft);
+  color: var(--race);
+}
+
+.badge.accent {
+  margin-left: var(--sp-2);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ---- Headless UI form fields (human-kit Input / TextArea) -------------- */
+
+input[type="password"],
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="email"],
+textarea {
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--border-w) solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast);
+}
+
+input[type="password"]:focus,
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+input[type="email"]:focus,
+textarea:focus,
+input[data-focused],
+textarea[data-focused] {
+  outline: 1px solid var(--accent-dim);
+  outline-offset: 1px;
+  border-color: var(--accent-dim);
+  background: var(--surface-solid);
+}
+
+input[data-invalid],
+textarea[data-invalid] {
+  border-color: var(--err);
+}
+
+input[data-disabled],
+textarea[data-disabled] {
+  opacity: 0.55;
+}
+
+/* ---- Headless UI buttons (human-kit Button) ----------------------------- */
+
+button {
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--border-w) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    border-color var(--t-fast),
+    color var(--t-fast),
+    transform var(--t-fast);
+}
+
+button:hover,
+button[data-hovered] {
+  border-color: var(--accent-dim);
+  background: var(--surface-solid);
+  color: var(--accent);
+}
+
+button:active,
+button[data-pressed] {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+button[data-focus-visible] {
+  outline: 2px solid var(--accent-dim);
+  outline-offset: 2px;
+}
+
+button:disabled,
+button[data-disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button[data-pending] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover,
+.btn-primary[data-hovered] {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+/* ---- Headless Select (human-kit Select) --------------------------------- */
+
+.select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: 2.5rem;
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--border-w) solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  font-size: var(--fs-sm);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast),
+    color var(--t-fast);
+}
+
+.select-trigger:hover,
+.select-trigger[data-hovered] {
+  border-color: var(--accent-dim);
+  background: var(--surface-solid);
+  color: var(--accent);
+}
+
+.select-trigger[data-placeholder] {
+  color: var(--fg-muted);
+}
+
+.select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-chevron {
+  flex: none;
+  width: var(--chevron);
+  height: var(--chevron);
+  border-right: var(--border-w) solid currentColor;
+  border-bottom: var(--border-w) solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+  pointer-events: none;
+  transition: transform var(--t-fast);
+}
+
+.select-trigger[data-state="open"] .select-chevron {
+  transform: translateY(25%) rotate(225deg);
+}
+
+.select-popover {
+  width: max-content;
+  min-width: var(--trigger-width, max-content);
+  max-width: min(24rem, calc(100vw - 2rem));
+  max-height: min(22rem, 60vh);
+  overflow-y: auto;
+  padding: var(--sp-2);
+  border: var(--border-w) solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-pop);
+}
+
+.select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  outline: none;
+}
+
+.select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 2.25rem;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: calc(var(--radius) - 4px);
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+  cursor: default;
+  outline: none;
+  white-space: nowrap;
+}
+
+.select-item[data-focused] {
+  background: var(--surface-hover-strong);
+  color: var(--fg);
+}
+
+.select-item[data-selected] {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.select-item[data-disabled] {
+  opacity: 0.45;
+}
+
+.select-indicator {
+  color: var(--accent);
+}

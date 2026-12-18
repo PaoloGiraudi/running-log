@@ -1,0 +1,27 @@
+# Cloudflare Worker config template for the FitoTrack ingest endpoint.
+#
+# This tracked file holds neutral placeholders only. Setup renders the
+# gitignored wrangler.toml from it and preserves local choices in
+# .runs-tracker/config.json, so code updates can fast-forward cleanly.
+#
+# Secrets (NOT stored here - set via `wrangler secret put`):
+#   ENDPOINT_TOKEN  - 256-bit hex token that lives in the secret URL path.
+name = "fitotrack-ingest"
+main = "src/worker.js"
+compatibility_date = "2026-07-18"
+workers_dev = true
+
+[vars]
+# IANA timezone for auto-generated run titles. The code falls back to UTC when
+# unset; setup flags can write this value.
+DISPLAY_TZ = "UTC"
+
+# Keep request logs (outcome, headers, user agent) so a rejected upload can be
+# diagnosed after the fact: `pnpm exec wrangler tail fitotrack-ingest`.
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "runs"
+database_id = ""

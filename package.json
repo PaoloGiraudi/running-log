@@ -1,0 +1,41 @@
+{
+  "name": "running-log",
+  "private": true,
+  "description": "Self-hosted running dashboard and FitoTrack GPX ingest on Cloudflare Workers + D1.",
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config",
+    "app": "sh install.sh",
+    "create": "node scripts/create.mjs",
+    "setup": "node scripts/setup.mjs",
+    "tracker": "node scripts/tracker.mjs",
+    "update": "node scripts/tracker.mjs update",
+    "update:check": "node scripts/tracker.mjs update --check",
+    "test:installer": "node --test scripts/test/*.test.mjs",
+    "access:setup": "node scripts/access-setup.mjs",
+    "deploy:runs": "node scripts/deploy.mjs",
+    "dev": "pnpm --filter runs-dashboard run dev",
+    "dev:runs-dashboard": "pnpm --filter runs-dashboard run dev",
+    "build": "pnpm --filter runs-dashboard run build",
+    "build:runs-dashboard": "pnpm --filter runs-dashboard run build",
+    "deploy:runs-dashboard": "pnpm --filter runs-dashboard run build && pnpm --filter runs-dashboard run deploy",
+    "check": "pnpm --filter runs-dashboard run check",
+    "check:runs-dashboard": "pnpm --filter runs-dashboard run check",
+    "test": "pnpm --filter runs-dashboard run test",
+    "test:runs-dashboard": "pnpm --filter runs-dashboard run test",
+    "test:e2e": "pnpm --filter runs-dashboard run test:e2e",
+    "test:e2e:runs-dashboard": "pnpm --filter runs-dashboard run test:e2e"
+  },
+  "devDependencies": {
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "wrangler": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.29.0",
+      "onFail": "download"
+    }
+  }
+}

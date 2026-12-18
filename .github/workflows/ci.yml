@@ -1,0 +1,113 @@
+name: CI
+
+# Every pull request and every push to main is verified on a clean checkout:
+# a fresh `pnpm install`, SvelteKit codegen from scratch, a real headless
+# Chromium for the browser tests, and the same adapter build a deploy would
+# produce. The local pre-commit hook stays as the fast gate; this is the one
+# that catches a stale generated file, a missing dependency or a type error
+# that only shows up when nothing is warm.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A new push to the same branch supersedes the run in flight. Minutes are the
+# only cost here, so don't spend them on stale commits.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Format, lint and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          # Keep in step with devEngines.packageManager in package.json.
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # `vp check` is the repo-wide format + lint + type-aware pass. It does not
+      # type-check Svelte templates, so the svelte-check run follows it.
+      - run: pnpm exec vp check
+      - run: pnpm run check:runs-dashboard
+
+  runs-dashboard:
+    name: runs-dashboard tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # Vitest Browser Mode and the Playwright E2E suite both drive Chromium.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: ${{ runner.os }}-playwright-
+      - run: pnpm install --frozen-lockfile
+      # Tracked wrangler.template.* files are neutral; render the gitignored
+      # local Wrangler configs from them before building or probing deploys.
+      - name: Render local Wrangler configs
+        run: >-
+          node -e "import('./scripts/lib/config.mjs').then((m) =>
+          m.prepareConfigs(process.cwd()))"
+      - run: pnpm --filter runs-dashboard exec playwright install --with-deps chromium
+      # Unit suites plus the sheet interactions in Vitest Browser Mode.
+      - run: pnpm run test:runs-dashboard
+      # The E2E suite boots `vp dev`; these overrides give it the Access-free
+      # dev identity and the in-memory fixtures. The suite's global setup
+      # refuses to run without them, so it can never write to D1.
+      - name: Dev vars for the E2E suite
+        run: printf 'ACCESS_TEAM_DOMAIN=\nACCESS_AUD=\nMOCK_DATA=1\n' > .dev.vars
+        working-directory: apps/runs-dashboard
+      - run: pnpm run test:e2e:runs-dashboard
+      - run: pnpm run build:runs-dashboard
+      # Config-only check: the adapter output must be deployable without
+      # credentials, which catches a broken config or binding.
+      - run: pnpm exec wrangler deploy --dry-run --outdir /tmp/dry-runs-dashboard
+        working-directory: apps/runs-dashboard
+      - run: pnpm exec wrangler deploy --dry-run --outdir /tmp/dry-fitotrack-ingest
+        working-directory: apps/fitotrack-ingest
+
+  fitotrack-ingest:
+    name: fitotrack-ingest tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Plain node:test over the worker's GPX parser and D1 write path, with no
+      # dependencies to install. Mirrors the package's `test` script.
+      - run: node --test test/*.test.mjs
+        working-directory: apps/fitotrack-ingest
+
+  installer:
+    name: installer and updater tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Zero-dependency Node tests over the clone installer, fast-forward
+      # updater, and local config rendering. Mirrors the root `test:installer`.
+      - run: node --test scripts/test/*.test.mjs

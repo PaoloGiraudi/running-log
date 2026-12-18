@@ -1,0 +1,43 @@
+{
+  "name": "runs-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted running dashboard over the runs D1 database, behind Cloudflare Access.",
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vp test --run",
+    "test:e2e": "playwright test",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "prepare": "svelte-kit sync || echo ''"
+  },
+  "dependencies": {
+    "@human-kit/ui": "^1.17.0",
+    "jose": "^6.3.1",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@sveltejs/adapter-cloudflare": "catalog:",
+    "@sveltejs/kit": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.1.1",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "1.65.2",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:",
+    "vitest-browser-svelte": "^3.1.0",
+    "wrangler": "catalog:"
+  }
+}

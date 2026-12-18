@@ -1,0 +1,18 @@
+# SvelteKit build output
+.svelte-kit/
+.wrangler/
+build/
+
+# Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+
+# Vitest browser-mode attachments
+.vitest/
+
+# Env (also covered by the root .gitignore, repeated for safety)
+.env
+.env.local
+.env.*.local
+.vitest/

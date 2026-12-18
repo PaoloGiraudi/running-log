@@ -1,0 +1,8 @@
+# Local Terraform state and provider cache. terraform.tfvars holds this
+# deployment's identifiers (not secrets - the token comes from the environment).
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+crash.log

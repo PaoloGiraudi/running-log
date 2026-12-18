@@ -16,10 +16,9 @@ uploads new runs automatically.
 One command installs a local copy (no Cloudflare account needed):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/OWNER/running-log/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/PaoloGiraudi/running-log/main/install.sh | sh
 ```
 
-Replace `OWNER` with the GitHub account hosting the repository once published.
 The installer clones the repository into `./running-log`, asks local vs
 Cloudflare, and for a local run creates a local D1 database and starts the
 dashboard at <http://localhost:5173>.

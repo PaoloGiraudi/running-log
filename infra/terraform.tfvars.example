@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (gitignored) and fill in.
+#
+# The API token is not a variable: export CLOUDFLARE_API_TOKEN instead, so it
+# never lands in a file or in Terraform state.
+
+account_id = "00000000000000000000000000000000"
+
+domain    = "runs.example.com"
+team_name = "your-team" # the <team>.cloudflareaccess.com subdomain
+
+# Every address here can sign in. Adding one more is a one-line change.
+allowed_emails = ["you@example.com"]
+
+# Optional
+# app_name         = "runs-dashboard"
+# session_duration = "24h"
