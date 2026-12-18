@@ -1,0 +1,17 @@
+{
+  "name": "fitotrack-ingest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker that ingests FitoTrack GPX auto-exports into the runs D1 database.",
+  "type": "module",
+  "main": "src/worker.js",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "tail": "wrangler tail",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "catalog:"
+  }
+}

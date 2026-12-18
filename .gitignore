@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Generated installer template (built from the runs stack)
+packages/create-runs-tracker/template/
+
+# Local installation state and cached update checks
+.runs-tracker/
+
+# Wrangler configs rendered by setup from the tracked templates
+apps/runs-dashboard/wrangler.jsonc
+apps/fitotrack-ingest/wrangler.toml
+
+# Cloudflare Wrangler local state / build output
+.wrangler/
+.svelte-kit/
+dist/
+build/
+.dev.vars
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
+.vitest/
+
+# Terraform local state
+.terraform/
+*.tfstate
+*.tfstate.*
+infra/terraform.tfvars
+
+# Secrets - never commit
+*.pem
+.env
+.env.*
+# ...except the documented placeholders, which contain no secrets
+!apps/runs-dashboard/.env.example
+
+# macOS
+.DS_Store

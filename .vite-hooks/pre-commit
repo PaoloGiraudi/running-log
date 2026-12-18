@@ -1,0 +1,33 @@
+#!/bin/sh
+# Pre-commit hook (Vite+). Runs on every `git commit`:
+#
+# 1. `vp staged` - format/lint/type-check the staged files (rules in the root
+#    vite.config.ts) and re-stage any fixes.
+# 2. For every app that has staged changes, run `vp check` (when it is a Vite+
+#    project), its `check` script (svelte-check, when defined) and its `test`
+#    script, if any. Apps that do not define a script are skipped.
+#
+# `vp check` and `check` are complementary: `vp check` covers format, lint and
+# type-aware lint, while `svelte-check` is the only one that type-checks Svelte
+# templates and component props.
+#
+# `vp hooks disable` turns this off for a clone; `VP_GIT_HOOKS=0` skips it for a
+# single commit.
+set -e
+
+vp staged
+
+apps=$(git diff --cached --name-only --diff-filter=ACMR \
+  | sed -n 's#^\(apps/[^/]*\)/.*#\1#p' | sort -u)
+
+for dir in $apps; do
+  [ -f "$dir/package.json" ] || continue
+  if [ -f "$dir/vite.config.ts" ]; then
+    echo "pre-commit: $dir: vp check"
+    (cd "$dir" && vp check)
+  fi
+  echo "pre-commit: $dir: check"
+  pnpm -C "$dir" run --if-present check
+  echo "pre-commit: $dir: test"
+  pnpm -C "$dir" run --if-present test
+done

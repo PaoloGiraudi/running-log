@@ -1,0 +1,51 @@
+{
+  // Cloudflare Workers config template for the runs-dashboard.
+  //
+  // This tracked file holds neutral placeholders only. Setup renders the
+  // gitignored wrangler.jsonc from it and preserves local choices in
+  // .runs-tracker/config.json, so code updates can fast-forward cleanly.
+  //
+  // Secrets (production): none for this app. Authentication is delegated to
+  // Cloudflare Access; the two values below are public identifiers of the
+  // Access application, not secrets.
+  //
+  // Local dev reads apps/runs-dashboard/.env instead.
+  "name": "runs-dashboard",
+  "main": "./.svelte-kit/cloudflare/_worker.js",
+  "compatibility_date": "2025-04-01",
+  // Cloudflare Access only protects hostnames on a zone, not *.workers.dev.
+  // The dashboard lives on a custom domain so Access can sit in front of it;
+  // workers_dev is therefore disabled to avoid a second, unguarded hostname.
+  "workers_dev": false,
+  "routes": [{ "pattern": "runs.example.com", "custom_domain": true }],
+  "vars": {
+    // e.g. "myteam.cloudflareaccess.com"
+    "ACCESS_TEAM_DOMAIN": "",
+    // Application Audience (AUD) tag of the Access application.
+    "ACCESS_AUD": "",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "runs",
+      "database_id": "",
+      // Canonical schema lives at the repo root; one place for every app.
+      "migrations_dir": "../../migrations/runs",
+    },
+  ],
+  // adapter-cloudflare writes _worker.js, static assets, _routes.json
+  // and .assetsignore into this single dir; wrangler reads the ignore
+  // list so _worker.js / _routes.json aren't double-served.
+  "assets": {
+    "directory": "./.svelte-kit/cloudflare",
+    "binding": "ASSETS",
+  },
+  // Workers run at the edge by default; smart placement moves the
+  // invocation close to the D1 primary so the SQL round trips stay local.
+  "placement": {
+    "mode": "smart",
+  },
+  "observability": {
+    "enabled": true,
+  },
+}

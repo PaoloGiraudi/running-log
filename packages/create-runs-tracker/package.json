@@ -1,0 +1,13 @@
+{
+  "name": "create-runs-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scaffold a self-hosted runs tracker on Cloudflare Workers + D1 (workspace tool, not an npm package).",
+  "type": "module",
+  "scripts": {
+    "sync-template": "node scripts/sync-template.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

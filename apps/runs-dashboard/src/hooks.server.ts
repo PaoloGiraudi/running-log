@@ -1,0 +1,36 @@
+import type { Handle } from "@sveltejs/kit/hooks";
+import { authenticateRequest } from "#lib/server/access.js";
+import { requireDb } from "#lib/server/db.js";
+import { getSettings } from "#lib/server/settings.js";
+
+// Every request is authenticated before the app runs.
+//
+// Authentication is Cloudflare Access: there is no login route, no cookie and
+// no password here. Access verifies the visitor and forwards a signed JWT;
+// access.ts verifies it again (defense in depth) and yields the account email.
+// Without Access configured, production fails closed with a 503 and local dev
+// uses a fixed dev identity.
+
+export const handle: Handle = async ({ event, resolve }) => {
+  event.locals.db = requireDb();
+  event.locals.user = await authenticateRequest(event.request);
+
+  // Seed the timezone from Cloudflare's geolocation on first sight; the row
+  // (and any later /settings choice) wins afterwards.
+  const cf = (event.request as Request & { cf?: { timezone?: string } }).cf;
+  event.locals.settings = await getSettings(event.locals.db, event.locals.user.email, cf?.timezone);
+
+  const res = await resolve(event);
+  res.headers.set("x-content-type-options", "nosniff");
+  res.headers.set("referrer-policy", "no-referrer-when-downgrade");
+  res.headers.set("x-robots-tag", "noindex, nofollow");
+  res.headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  // Everything resolved by the Worker is authenticated dynamic HTML/data;
+  // static ASSETS are served separately and explicitly precached by the
+  // service worker. Keep personal responses out of browser and shared caches.
+  res.headers.set("cache-control", "private, no-store");
+  if (event.url.protocol === "https:") {
+    res.headers.set("strict-transport-security", "max-age=63072000; includeSubDomains");
+  }
+  return res;
+};
