@@ -3,6 +3,7 @@ import type { Actions, PageServerLoad } from "./$types";
 import { isMockMode } from "#lib/server/mode.js";
 import { currentPbs, pbHistory } from "#lib/server/queries.js";
 import { createPb, MAX_PB_FIELD, updatePb } from "#lib/server/pb-mutations.js";
+import { trimPbHistory } from "#lib/pb-history.js";
 import { isIsoDate, readFields } from "#lib/server/forms.js";
 import { fmtPbTime, parseTimeInput } from "#lib/format.js";
 import type { PbCreate } from "#lib/types.js";
@@ -53,6 +54,7 @@ export const load: PageServerLoad = async ({ locals }) => {
   for (const g of groups.values()) {
     const best = Math.min(...g.entries.map((e) => e.time_s));
     for (const e of g.entries) e.current = e.time_s === best;
+    g.entries = trimPbHistory(g.entries, 3);
   }
 
   return {

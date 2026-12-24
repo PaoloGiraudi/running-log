@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { GpxPoint } from "./gpx";
 import {
+  effortsArePlausible,
   fastestEffortsFromPath,
   fastestEffortsFromStoredRun,
   fastestEffortsFromTrack,
@@ -80,6 +81,32 @@ describe("fastestEffortsFromTrack", () => {
   it("does not count a distance longer than the track", () => {
     const pts = points([{ meters: 5200, paceS: 260 }]);
     expect(fastestEffortsFromTrack(pts, [10000])).toEqual([]);
+  });
+});
+
+describe("effortsArePlausible", () => {
+  it("rejects impossible standard-distance times and keeps real efforts", () => {
+    expect(effortsArePlausible([{ distance_m: 1500, time_s: 175 }])).toBe(false);
+    expect(effortsArePlausible([{ distance_m: 3000, time_s: 390 }])).toBe(false);
+    expect(
+      effortsArePlausible([
+        { distance_m: 1500, time_s: 365 },
+        { distance_m: 5000, time_s: 1306 },
+      ]),
+    ).toBe(true);
+  });
+});
+
+describe("effortsArePlausible", () => {
+  it("rejects impossible standard-distance times and keeps real efforts", () => {
+    expect(effortsArePlausible([{ distance_m: 1500, time_s: 175 }])).toBe(false);
+    expect(effortsArePlausible([{ distance_m: 3000, time_s: 390 }])).toBe(false);
+    expect(
+      effortsArePlausible([
+        { distance_m: 1500, time_s: 365 },
+        { distance_m: 5000, time_s: 1306 },
+      ]),
+    ).toBe(true);
   });
 });
 

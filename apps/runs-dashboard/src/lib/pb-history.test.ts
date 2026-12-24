@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { mergePbHistory } from "./pb-history";
+import { mergePbHistory, trimPbHistory } from "./pb-history";
 import type { CurrentPb } from "./types";
 
 function pb(overrides: Partial<CurrentPb> = {}): CurrentPb {
@@ -41,5 +41,26 @@ describe("mergePbHistory", () => {
       pb({ id: -1, time_s: 1500, achieved_on: "2026-12-23", run_id: 3, source: "auto" }),
     ];
     expect(mergePbHistory(manual, auto)).toEqual(manual);
+  });
+});
+
+describe("trimPbHistory", () => {
+  it("keeps at most three rows, including an older current record and the latest entries", () => {
+    const entries = [
+      { id: 1, achieved_on: "2026-01-01", current: false },
+      { id: 2, achieved_on: "2026-02-01", current: true },
+      { id: 3, achieved_on: "2026-03-01", current: false },
+      { id: 4, achieved_on: "2026-04-01", current: false },
+      { id: 5, achieved_on: "2026-05-01", current: false },
+    ];
+    expect(trimPbHistory(entries, 3).map((e) => e.id)).toEqual([2, 4, 5]);
+  });
+
+  it("leaves short histories untouched", () => {
+    const entries = [
+      { id: 1, current: false },
+      { id: 2, current: true },
+    ];
+    expect(trimPbHistory(entries, 3)).toEqual(entries);
   });
 });
