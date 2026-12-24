@@ -423,6 +423,7 @@ function build(): Data {
         achieved_on,
         run_id: race?.id ?? null,
         notes: null,
+        source: "manual",
         created_at: achieved_on,
       });
     }
@@ -469,6 +470,7 @@ function toPb(p: MockPb): CurrentPb {
     achieved_on: p.achieved_on,
     run_id: p.run_id,
     notes: p.notes,
+    source: p.source,
   };
 }
 
@@ -880,6 +882,7 @@ export async function createPb(input: PbCreate): Promise<number> {
     achieved_on: input.achieved_on,
     run_id: null,
     notes: input.notes,
+    source: "manual",
     created_at: new Date().toISOString(),
   });
   return id;

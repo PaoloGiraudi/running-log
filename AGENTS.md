@@ -166,9 +166,12 @@ references a `shoe_id` at insert time. Columns: `id`, `brand`, `model`,
 One row per run, GPS or manual. Avg pace is derived in `v_runs`, never stored.
 Columns: `id`, `started_at`, `duration_s`, `distance_m`, `title`, `source`,
 `external_id`, `is_race`, `shoe_id`, `shoe_source`, `notes`, `splits`, `gpx`,
-`created_at`, `updated_at`.
+`created_at`, `updated_at`, `pb_checked_at`.
 
 - `source` records provenance (`fitotrack`, `manual`, or a legacy import label).
+- `pb_checked_at` marks when the dashboard detected standard-distance efforts
+  for the run; NULL = pending, `'skipped'` = too short to cover a standard PB
+  distance.
 - `shoe_source` is `none`, `ingest` or `manual`. `manual` records a human
   choice (including deliberate no-shoe) and must not be overwritten.
 - Idempotent imports: unique partial index `idx_runs_source_external` on
@@ -184,9 +187,14 @@ with no runs are pruned.
 
 ### `personal_bests`
 
-Every PB ever set is kept as history. Current PB per distance = `MIN(time_s)`;
-use `v_current_pbs`. Columns: `id`, `distance_m`, `label`, `time_s`,
-`achieved_on`, `run_id`, `notes`, `created_at`. Rows are never deleted.
+PB history includes manual entries and automatic standard-distance efforts
+(`source='auto'`) detected from runs' GPX tracks or entered splits. Current PB
+per distance = `MIN(time_s)`; use `v_current_pbs`. Columns: `id`,
+`distance_m`, `label`, `time_s`, `achieved_on`, `run_id`, `notes`, `source`,
+`created_at`. Manual rows are never deleted; automatic rows are derived per
+run and replaced when that run is rechecked (editing an automatic row promotes
+it to a manual correction). The dashboard lazily analyses a few unchecked runs
+per page request, so `run_id` links an automatic effort to its run.
 
 ### `settings`
 

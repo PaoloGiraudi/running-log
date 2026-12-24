@@ -118,6 +118,8 @@ export interface ShoeMileage {
   last_used: string | null; // ISO-8601 UTC
 }
 
+export type PbSource = "manual" | "auto";
+
 export interface CurrentPb {
   id: number;
   distance_m: number;
@@ -126,6 +128,7 @@ export interface CurrentPb {
   achieved_on: string; // ISO-8601 date
   run_id: number | null;
   notes: string | null;
+  source: PbSource;
 }
 
 /** A PB recorded by hand (chip time, a race not ingested, ...). */

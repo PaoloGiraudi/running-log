@@ -1,6 +1,7 @@
 import type { Handle } from "@sveltejs/kit/hooks";
 import { authenticateRequest } from "#lib/server/access.js";
 import { requireDb } from "#lib/server/db.js";
+import { syncPendingRunPbs } from "#lib/server/pb-sync.js";
 import { getSettings } from "#lib/server/settings.js";
 
 // Every request is authenticated before the app runs.
@@ -19,6 +20,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   // (and any later /settings choice) wins afterwards.
   const cf = (event.request as Request & { cf?: { timezone?: string } }).cf;
   event.locals.settings = await getSettings(event.locals.db, event.locals.user.email, cf?.timezone);
+
+  // Pick up newly ingested/edited runs before any page load queries PBs.
+  if (event.request.method === "GET") {
+    await syncPendingRunPbs(event.locals.db, event.locals.settings.tz);
+  }
 
   const res = await resolve(event);
   res.headers.set("x-content-type-options", "nosniff");

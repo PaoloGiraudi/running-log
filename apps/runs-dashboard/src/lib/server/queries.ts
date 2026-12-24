@@ -3,6 +3,7 @@ import type { D1Database } from "./d1.js";
 import { isMockMode } from "./mode.js";
 import * as mock from "./mock.js";
 import { tagsForRuns } from "./tags.js";
+import { mergePbHistory } from "#lib/pb-history.js";
 import type {
   CurrentPb,
   LeanRun,
@@ -20,7 +21,8 @@ import type {
 
 // All queries project explicit columns and take the D1 binding as their first
 // argument; nothing here is module-global. The runs.gpx blob is fetched ONLY
-// by runGpx() for the run detail page - see the AGENTS.md convention.
+// by runGpx() for the run detail page and PB detection - see the AGENTS.md
+// convention.
 
 // SQLite columns are scalar, but a raw D1 row value is `unknown` (it could be
 // a blob). These narrow a field to a primitive instead of `String(value)`,
@@ -242,21 +244,35 @@ export async function currentPbs(db: D1Database): Promise<CurrentPb[]> {
   if (isMockMode()) return mock.currentPbs();
   const rows = await queryAll<Record<string, unknown>>(
     db,
-    "SELECT id, distance_m, label, time_s, achieved_on, run_id, notes FROM v_current_pbs",
+    `SELECT id, distance_m, label, time_s, achieved_on, run_id, notes, source
+     FROM personal_bests b
+     WHERE time_s = (
+       SELECT MIN(time_s) FROM personal_bests WHERE distance_m = b.distance_m
+     )
+     ORDER BY distance_m`,
   );
-  return rows.map(mapPb);
+  return rows.map((r) => mapPb(r, pbSource(r)));
 }
 
 export async function pbHistory(db: D1Database): Promise<CurrentPb[]> {
   if (isMockMode()) return mock.pbHistory();
   const rows = await queryAll<Record<string, unknown>>(
     db,
-    "SELECT id, distance_m, label, time_s, achieved_on, run_id, notes FROM personal_bests ORDER BY distance_m, achieved_on",
+    `SELECT id, distance_m, label, time_s, achieved_on, run_id, notes, source
+     FROM personal_bests ORDER BY distance_m, achieved_on`,
   );
-  return rows.map(mapPb);
+  const all = rows.map((r) => mapPb(r, pbSource(r)));
+  return mergePbHistory(
+    all.filter((r) => r.source === "manual"),
+    all.filter((r) => r.source === "auto"),
+  );
 }
 
-function mapPb(r: Record<string, unknown>): CurrentPb {
+function pbSource(r: Record<string, unknown>): CurrentPb["source"] {
+  return text(r.source) === "auto" ? "auto" : "manual";
+}
+
+function mapPb(r: Record<string, unknown>, source: CurrentPb["source"]): CurrentPb {
   return {
     id: Number(r.id),
     distance_m: Number(r.distance_m),
@@ -265,6 +281,7 @@ function mapPb(r: Record<string, unknown>): CurrentPb {
     achieved_on: text(r.achieved_on),
     run_id: r.run_id == null ? null : Number(r.run_id),
     notes: textOrNull(r.notes),
+    source,
   };
 }
 

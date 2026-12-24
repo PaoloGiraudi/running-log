@@ -20,7 +20,8 @@ deletes runs.
   demand from `runs.gpx`, plus the run editor), stats (weekly/monthly mileage,
   cumulative km, pace trend, yearly totals), shoes (mileage vs 700 km
   target, add/edit a pair), PBs (current + full history, record/correct an
-  entry), settings (name + timezone).
+  entry; standard-distance efforts are detected automatically from GPS tracks
+  and entered splits), settings (name + timezone).
 - **Log run** (`LogRunSheet.svelte` + the runs page `?/log` action): distance,
   duration and shoe are the whole form; date and start time default to _now_
   in the owner's timezone (native date/time inputs) and sit with tags, notes,
@@ -122,12 +123,16 @@ deletes runs.
   `shoe_source='manual'`, no `gpx`, no `external_id`, optional cumulative
   splits), `tags` via those editors, `shoes` via the /shoes page
   (`src/lib/server/shoe-mutations.ts`
-  - create + edit; ingest only reads the default shoe), `personal_bests` via the
-    /pbs page (`src/lib/server/pb-mutations.ts` - create + correct, history is
-    append-only), and `settings` (name/timezone). `shoes.is_default` is the
+  - create + edit; ingest only reads the default shoe), `personal_bests` via
+    the /pbs page (`src/lib/server/pb-mutations.ts` - create + correct manual
+    rows) and the lazy automatic detector (`src/lib/server/pb-sync.ts` -
+    analyses a newest-first batch of unchecked runs per page request, using
+    moving-time fastest windows from GPX or entered splits, and writes
+    `source='auto'` rows keyed to the run; editing an auto row promotes it to
+    manual), and `settings` (name/timezone). `shoes.is_default` is the
     one pair assigned to new ingest runs (checkbox on the Shoes page; the
     partial unique index enforces at most one). The app never deletes runs
-    and never deletes shoes or PBs. In mock mode every write path works in
+    and never deletes shoes or manual PBs. In mock mode every write path works in
     memory and resets when the dev server restarts.
 - The `settings` row is auto-created on first request per Access email. Its
   timezone seeds from `request.cf.timezone` and is editable at `/settings`.
