@@ -155,14 +155,15 @@ function movingSeconds(pts: GpxPoint[], i: number, gapS: number): number {
   return seconds;
 }
 
-interface RouteSample {
+export interface RouteSample {
   d: number; // cumulative distance, m
   t: number; // cumulative moving time, s
   gain: number; // cumulative ascent, m
   loss: number; // cumulative descent, m
 }
 
-function routeSamples(pts: GpxPoint[]): RouteSample[] {
+/** Cumulative distance / moving time / elevation at every trackpoint. */
+export function routeSamples(pts: GpxPoint[]): RouteSample[] {
   const ele = cumulativeElevation(pts);
   const gap = adaptiveGapS(pts);
   const samples: RouteSample[] = [{ d: 0, t: 0, gain: 0, loss: 0 }];

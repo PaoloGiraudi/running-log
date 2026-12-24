@@ -35,7 +35,8 @@ export async function updatePb(db: D1Database, id: number, edit: PbEdit): Promis
   const changes = await execute(
     db,
     `UPDATE personal_bests
-     SET distance_m = ?, label = ?, time_s = ?, achieved_on = ?, notes = ?
+     SET distance_m = ?, label = ?, time_s = ?, achieved_on = ?, notes = ?,
+         source = 'manual'
      WHERE id = ?`,
     edit.distance_m,
     edit.label,
