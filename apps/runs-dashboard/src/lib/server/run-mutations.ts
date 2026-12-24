@@ -26,7 +26,7 @@ export async function updateRun(db: D1Database, id: number, edit: RunEdit): Prom
     `UPDATE runs
      SET started_at = ?, duration_s = ?, distance_m = ?,
          title = ?, notes = ?, is_race = ?, shoe_id = ?, shoe_source = 'manual',
-         updated_at = ?
+         pb_checked_at = NULL, updated_at = ?
      WHERE id = ?`,
     edit.started_at,
     edit.duration_s,

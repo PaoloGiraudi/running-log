@@ -10,3 +10,8 @@ export const STANDARD_PB_DISTANCES: { distance_m: number; label: string }[] = [
   { distance_m: 21097, label: "half marathon" },
   { distance_m: 42195, label: "marathon" },
 ];
+
+/** Label for a tracked standard distance, or null for a custom PB distance. */
+export function standardPbLabel(distanceM: number): string | null {
+  return STANDARD_PB_DISTANCES.find((d) => d.distance_m === distanceM)?.label ?? null;
+}
