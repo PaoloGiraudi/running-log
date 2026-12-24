@@ -70,7 +70,16 @@ function fixture() {
       duration_s INTEGER NOT NULL,
       splits TEXT,
       gpx TEXT,
+      title TEXT,
       pb_checked_at TEXT
+    );
+    CREATE TABLE tags (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL
+    );
+    CREATE TABLE run_tags (
+      run_id INTEGER NOT NULL,
+      tag_id INTEGER NOT NULL
     );
     CREATE TABLE personal_bests (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -197,6 +206,45 @@ describe("syncPendingRunPbs", () => {
     expect(runs[1].pb_checked_at).not.toBeNull();
     const pbs = sqlite.prepare("SELECT run_id, time_s FROM personal_bests").all();
     expect(pbs).toEqual([{ run_id: 2, time_s: 1400 }]);
+  });
+
+  it("skips interval sessions and implausible efforts", async () => {
+    const { sqlite, db } = fixture();
+    sqlite.exec(`
+      INSERT INTO runs (id, started_at, distance_m, duration_s, title)
+      VALUES (1, '2026-01-01T10:00:00Z', 5000, 1500, 'Track intervals'),
+             (2, '2026-01-02T10:00:00Z', 1500, 175, 'Sprint'),
+             (3, '2026-01-03T10:00:00Z', 5000, 1500, 'Normal run'),
+             (4, '2026-01-04T10:00:00Z', 5200, 1600, 'Tagged session');
+      INSERT INTO tags (id, name) VALUES (1, 'intervals');
+      INSERT INTO run_tags (run_id, tag_id) VALUES (4, 1);
+    `);
+
+    await expect(syncPendingRunPbs(db, "UTC")).resolves.toBe(4);
+
+    const pbs = sqlite
+      .prepare("SELECT run_id, distance_m, time_s FROM personal_bests ORDER BY run_id")
+      .all();
+    expect(pbs).toEqual([{ run_id: 3, distance_m: 5000, time_s: 1500 }]);
+  });
+
+  it("processes all pending runs by default instead of a refresh batch", async () => {
+    const { sqlite, db } = fixture();
+    for (let id = 1; id <= 10; id++) {
+      const day = String(id).padStart(2, "0");
+      sqlite
+        .prepare(
+          `INSERT INTO runs (id, started_at, distance_m, duration_s, title)
+           VALUES (?, ?, 5000, 1500, 'Run')`,
+        )
+        .run(id, `2026-01-${day}T10:00:00Z`);
+    }
+
+    await expect(syncPendingRunPbs(db, "UTC")).resolves.toBe(10);
+    const pending = sqlite
+      .prepare("SELECT COUNT(*) AS n FROM runs WHERE pb_checked_at IS NULL")
+      .get() as { n: number };
+    expect(pending.n).toBe(0);
   });
 
   it("leaves manual rows untouched and clears superseded automatic efforts", async () => {

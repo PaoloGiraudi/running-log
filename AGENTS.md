@@ -193,8 +193,11 @@ per distance = `MIN(time_s)`; use `v_current_pbs`. Columns: `id`,
 `distance_m`, `label`, `time_s`, `achieved_on`, `run_id`, `notes`, `source`,
 `created_at`. Manual rows are never deleted; automatic rows are derived per
 run and replaced when that run is rechecked (editing an automatic row promotes
-it to a manual correction). The dashboard lazily analyses a few unchecked runs
-per page request, so `run_id` links an automatic effort to its run.
+it to a manual correction). Interval sessions (tagged, titled, or detected from
+the track) and physically implausible efforts are ignored. The dashboard
+analyses every unchecked run in bounded chunks during one page request, so
+`run_id` links an automatic effort to its run and the PB tables settle after
+one refresh.
 
 ### `settings`
 

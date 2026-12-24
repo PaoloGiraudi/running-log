@@ -15,6 +15,26 @@ export interface BestEffort {
 
 const EPS = 1e-6;
 
+/**
+ * Conservative floor (seconds) for a plausible all-out effort at each tracked
+ * distance. Generous margins over world records still reject GPS glitches and
+ * interval/rest compression that produce impossible times.
+ */
+export const MIN_EFFORT_TIME_S: Record<number, number> = {
+  1500: 200, // 3:20 (WR 3:26)
+  1609: 220, // 3:40 (WR 3:43)
+  3000: 430, // 7:10 (WR 7:20)
+  5000: 750, // 12:30 (WR 12:49)
+  10000: 1560, // 26:00 (WR 26:11)
+  21097: 3420, // 57:00 (WR 57:31)
+  42195: 7200, // 2:00:00 (WR 2:00:35)
+};
+
+/** True when every detected effort is physically plausible. */
+export function effortsArePlausible(efforts: BestEffort[]): boolean {
+  return efforts.every((e) => e.time_s >= (MIN_EFFORT_TIME_S[e.distance_m] ?? 0));
+}
+
 function standardDistances(): number[] {
   return STANDARD_PB_DISTANCES.map((d) => d.distance_m);
 }

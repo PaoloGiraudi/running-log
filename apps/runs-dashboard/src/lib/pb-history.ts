@@ -24,6 +24,22 @@ function groupByDistance(rows: CurrentPb[]): Map<number, CurrentPb[]> {
 }
 
 /**
+ * Cap a history table to a few rows without ever hiding the current record:
+ * keep the current row(s), then fill with the most recent earlier entries.
+ */
+export function trimPbHistory<T extends { current: boolean }>(entries: T[], max = 3): T[] {
+  if (entries.length <= max) return entries;
+  const keep = new Set<T>();
+  for (const entry of entries) {
+    if (entry.current && keep.size < max) keep.add(entry);
+  }
+  for (let i = entries.length - 1; i >= 0 && keep.size < max; i--) {
+    keep.add(entries[i]);
+  }
+  return entries.filter((entry) => keep.has(entry));
+}
+
+/**
  * PB history per distance. Every manual row is kept (a human statement about
  * the record); an automatic effort appears only when it lowered the record at
  * the time it was run, so ordinary runs do not flood the history.
