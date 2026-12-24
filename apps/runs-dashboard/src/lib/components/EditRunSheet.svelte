@@ -14,7 +14,8 @@
 		date: string;
 		time: string;
 		raw_title: string;
-		raw_distance_km: number;
+		raw_distance_km: string;
+		raw_distance_m: number;
 		raw_duration_s: number;
 		shoe_id: number | null;
 		notes: string | null;
@@ -47,7 +48,7 @@
 	// The form is state, not DOM: every open re-seeds it from the run, so a
 	// dismissal discards the edits and a save followed by a reload shows the
 	// freshly loaded row.
-	let distance = $state<number | undefined>(undefined);
+	let distance = $state('');
 	let duration = $state('');
 	let date = $state('');
 	let time = $state('');
@@ -131,17 +132,15 @@
 				<p class="error" role="alert">{error}</p>
 			{/if}
 
+			<input type="hidden" name="original_distance_m" value={run.raw_distance_m} />
 			<div class="field-grid">
 				<div class="field">
 					<label for="{uid}-distance">Distance (km)</label>
 					<Input
 						id="{uid}-distance"
 						name="distance"
-						type="number"
-						step="0.01"
-						min="0.1"
-						max="500"
 						required
+						autocomplete="off"
 						inputmode="decimal"
 						bind:value={distance}
 					/>
@@ -201,7 +200,7 @@
 						<Select.Trigger class="select-trigger">
 							{#snippet children({ open })}
 								<Select.Value class="select-value" />
-								<span class="select-chevron" class:open aria-hidden="true"></span>
+								<span class={['select-chevron', { open }]} aria-hidden="true"></span>
 							{/snippet}
 						</Select.Trigger>
 						<Select.Popover class="select-popover">
