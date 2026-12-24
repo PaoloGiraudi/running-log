@@ -65,7 +65,10 @@ deletes runs.
   (`?/edit`) updates the run's own numbers and clock - distance, time, date and
   start time - plus title, shoe, notes, race flag and tags. Time is typed as
   minutes + seconds (number inputs, no alphabetic keyboard) and submitted as
-  the familiar `M:SS` / `H:MM:SS` string. Submitting the form sets
+  the familiar `M:SS` / `H:MM:SS` string. Distance is prefilled to two decimal
+  places (e.g. `5.13`), accepts meter precision such as `5.125` without HTML
+  step validation, and an untouched field keeps the exact stored metres.
+  Submitting the form sets
   `runs.shoe_source='manual'`, so future matching rules must not overwrite a
   human choice (including a deliberate "no shoe"). The detail page also trusts
   the stored `duration_s` unless it still equals the GPX's raw first-to-last

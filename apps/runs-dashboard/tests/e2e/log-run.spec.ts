@@ -126,6 +126,32 @@ test("corrects a logged run's distance, time and start clock", async ({ page }) 
   await expect(page.locator("dl.metrics").getByText("31:05", { exact: true })).toBeVisible();
 });
 
+test("edits a run whose distance has three decimal places", async ({ page }) => {
+  const sheet = await openLogSheet(page);
+  await sheet.getByLabel("Distance (km)").fill("5.125");
+  await sheet.getByLabel("Duration").fill("30:00");
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await page.waitForURL(/\/runs\/\d+$/);
+  await expect(page.locator(".distance-value")).toHaveText("5.13");
+
+  const edit = page.getByRole("dialog", { name: "Edit run" });
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expect(edit).toBeVisible();
+  const distance = edit.getByLabel("Distance (km)");
+  await expect(distance).toHaveValue("5.13");
+  await edit.getByLabel("Title").fill("Three-decimal run");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Three-decimal run");
+
+  // Entering a three-decimal value also saves without browser step validation.
+  await page.getByRole("button", { name: "Edit" }).click();
+  await edit.getByLabel("Distance (km)").fill("5.125");
+  await edit.getByLabel("Duration").fill("30:01");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".distance-value")).toHaveText("5.13");
+  await expect(page.locator("dl.metrics").getByText("30:01", { exact: true })).toBeVisible();
+});
+
 test("honours a past date and a custom start time", async ({ page }) => {
   const sheet = await openLogSheet(page);
   await sheet.getByText("Date, time and details", { exact: true }).click();

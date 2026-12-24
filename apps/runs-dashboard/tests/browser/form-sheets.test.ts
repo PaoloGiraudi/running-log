@@ -1,10 +1,45 @@
 import { expect, test } from "vite-plus/test";
 import { render } from "vitest-browser-svelte";
 import { page, userEvent } from "vite-plus/test/browser";
+import EditRunSheet from "#lib/components/EditRunSheet.svelte";
 import PbSheet from "#lib/components/PbSheet.svelte";
 import ShoeSheet from "#lib/components/ShoeSheet.svelte";
 
 const formOptions = { maxField: 120, mock: false };
+
+const editOptions = {
+  shoes: [{ id: 1, label: "Example Daily Trainer", retired: false }],
+  tags: [],
+  maxTitle: 120,
+  maxNotes: 2000,
+  maxTags: 8,
+  mock: false,
+};
+
+test("EditRunSheet accepts a three-decimal distance and defaults to two decimals", async () => {
+  await render(EditRunSheet, {
+    run: {
+      id: 1,
+      date: "2025-01-01",
+      time: "08:00",
+      raw_title: "Run",
+      raw_distance_km: "5.13",
+      raw_distance_m: 5125,
+      raw_duration_s: 1800,
+      shoe_id: null,
+      notes: null,
+      is_race: false,
+      tags: [],
+    },
+    edit: editOptions,
+  });
+
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const distance = page.getByLabelText("Distance (km)");
+  await expect.element(distance).toHaveValue("5.13");
+  await userEvent.fill(distance, "5.125");
+  expect((distance.element() as HTMLInputElement).validity.valid).toBe(true);
+});
 
 test("ShoeSheet restores the current shoe after cancel and reopen", async () => {
   await render(ShoeSheet, {

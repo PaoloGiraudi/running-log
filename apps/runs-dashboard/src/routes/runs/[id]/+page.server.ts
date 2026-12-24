@@ -148,9 +148,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
       time: localTime(run.started_at, tz),
       title: run.title?.trim() || "(untitled)",
       raw_title: run.title ?? "",
-      // The editor's numbers: the same values the tiles show, so opening and
-      // saving the sheet without touching them changes nothing.
-      raw_distance_km: run.distance_m / 1000,
+      // The editor's numbers: the distance is formatted to two decimals like
+      // the tile, so a fitotrack run with metre precision does not prefill an
+      // input value the form rejects. raw_distance_m lets an untouched field
+      // keep the exact stored metres.
+      raw_distance_km: fmtKm(run.distance_m),
+      raw_distance_m: run.distance_m,
       raw_duration_s: movingS ?? run.duration_s,
       distance_km: fmtKm(run.distance_m),
       duration: fmtDuration(movingS ?? run.duration_s),
@@ -215,10 +218,17 @@ export const actions: Actions = {
     const startedAt = localToUtcIso(date, field("time"), locals.settings.tz);
     if (startedAt == null) return fail(400, { error: "time must look like HH:MM (00:00-23:59)" });
 
-    const km = parseKmInput(field("distance"));
-    const distanceM = km == null ? 0 : Math.round(km * 1000);
+    const distanceInput = field("distance");
+    const km = parseKmInput(distanceInput);
+    let distanceM = km == null ? 0 : Math.round(km * 1000);
     if (km == null || distanceM < 100 || distanceM > 500_000) {
       return fail(400, { error: "distance must be between 0.1 and 500 km" });
+    }
+    // The field defaults to the two-decimal display value; an untouched field
+    // must not silently round a metre-precision stored distance.
+    const originalM = Number(field("original_distance_m"));
+    if (Number.isInteger(originalM) && originalM > 0 && distanceInput.trim() === fmtKm(originalM)) {
+      distanceM = originalM;
     }
 
     const duration = parseTimeInput(field("duration"));

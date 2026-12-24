@@ -4,7 +4,7 @@
 // may emit the locale's decimal comma.
 
 import { describe, expect, it } from "vite-plus/test";
-import { fmtPbTime, parseKmInput, parseTimeInput } from "./format";
+import { fmtKm, fmtPbTime, parseKmInput, parseTimeInput } from "./format";
 
 describe("parseTimeInput", () => {
   it("parses M:SS", () => {
@@ -49,6 +49,13 @@ describe("parseTimeInput", () => {
     for (const s of [1017, 3723, 57, 10800]) {
       expect(parseTimeInput(fmtPbTime(s))).toBe(s);
     }
+  });
+});
+
+describe("fmtKm", () => {
+  it("formats stored meter distances with two decimal places", () => {
+    expect(fmtKm(5125)).toBe("5.13");
+    expect(fmtKm(5000)).toBe("5.00");
   });
 });
 
