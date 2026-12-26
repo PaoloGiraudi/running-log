@@ -4,6 +4,7 @@ import { isMockMode } from "./mode.js";
 import * as mock from "./mock.js";
 import { tagsForRuns } from "./tags.js";
 import { mergePbHistory, pickCurrentPbs } from "#lib/pb-history.js";
+import { HIDDEN_PB_DISTANCES } from "#lib/pbs.js";
 import type {
   CurrentPb,
   LeanRun,
@@ -251,7 +252,9 @@ export async function currentPbs(db: D1Database): Promise<CurrentPb[]> {
      )
      ORDER BY distance_m`,
   );
-  return pickCurrentPbs(rows.map((r) => mapPb(r, pbSource(r))));
+  return pickCurrentPbs(
+    rows.map((r) => mapPb(r, pbSource(r))).filter((r) => !HIDDEN_PB_DISTANCES.has(r.distance_m)),
+  );
 }
 
 export async function pbHistory(db: D1Database): Promise<CurrentPb[]> {
@@ -261,7 +264,9 @@ export async function pbHistory(db: D1Database): Promise<CurrentPb[]> {
     `SELECT id, distance_m, label, time_s, achieved_on, run_id, notes, source
      FROM personal_bests ORDER BY distance_m, achieved_on`,
   );
-  const all = rows.map((r) => mapPb(r, pbSource(r)));
+  const all = rows
+    .map((r) => mapPb(r, pbSource(r)))
+    .filter((r) => !HIDDEN_PB_DISTANCES.has(r.distance_m));
   return mergePbHistory(
     all.filter((r) => r.source === "manual"),
     all.filter((r) => r.source === "auto"),

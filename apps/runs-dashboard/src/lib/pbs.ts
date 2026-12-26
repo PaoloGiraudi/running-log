@@ -15,3 +15,6 @@ export const STANDARD_PB_DISTANCES: { distance_m: number; label: string }[] = [
 export function standardPbLabel(distanceM: number): string | null {
   return STANDARD_PB_DISTANCES.find((d) => d.distance_m === distanceM)?.label ?? null;
 }
+
+/** Legacy custom distances kept in the database but hidden from PB displays. */
+export const HIDDEN_PB_DISTANCES: ReadonlySet<number> = new Set([15000]);
