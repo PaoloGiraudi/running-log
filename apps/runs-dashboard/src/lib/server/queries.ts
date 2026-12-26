@@ -3,7 +3,7 @@ import type { D1Database } from "./d1.js";
 import { isMockMode } from "./mode.js";
 import * as mock from "./mock.js";
 import { tagsForRuns } from "./tags.js";
-import { mergePbHistory } from "#lib/pb-history.js";
+import { mergePbHistory, pickCurrentPbs } from "#lib/pb-history.js";
 import type {
   CurrentPb,
   LeanRun,
@@ -251,7 +251,7 @@ export async function currentPbs(db: D1Database): Promise<CurrentPb[]> {
      )
      ORDER BY distance_m`,
   );
-  return rows.map((r) => mapPb(r, pbSource(r)));
+  return pickCurrentPbs(rows.map((r) => mapPb(r, pbSource(r))));
 }
 
 export async function pbHistory(db: D1Database): Promise<CurrentPb[]> {

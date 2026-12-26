@@ -24,6 +24,25 @@ function groupByDistance(rows: CurrentPb[]): Map<number, CurrentPb[]> {
 }
 
 /**
+ * Pick exactly one current PB per distance. Manual rows win ties over
+ * automatic duplicates, then the older row wins for stability.
+ */
+export function pickCurrentPbs(rows: CurrentPb[]): CurrentPb[] {
+  const best = new Map<number, CurrentPb>();
+  for (const row of rows) {
+    const cur = best.get(row.distance_m);
+    const winsTie =
+      cur != null &&
+      row.time_s === cur.time_s &&
+      (row.source === cur.source
+        ? row.id < cur.id
+        : row.source === "manual" && cur.source === "auto");
+    if (!cur || row.time_s < cur.time_s || winsTie) best.set(row.distance_m, row);
+  }
+  return [...best.values()].sort((a, b) => a.distance_m - b.distance_m);
+}
+
+/**
  * Cap a history table to a few rows without ever hiding the current record:
  * keep the current row(s), then fill with the most recent earlier entries.
  */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { mergePbHistory, trimPbHistory } from "./pb-history";
+import { mergePbHistory, pickCurrentPbs, trimPbHistory } from "./pb-history";
 import type { CurrentPb } from "./types";
 
 function pb(overrides: Partial<CurrentPb> = {}): CurrentPb {
@@ -41,6 +41,23 @@ describe("mergePbHistory", () => {
       pb({ id: -1, time_s: 1500, achieved_on: "2026-12-23", run_id: 3, source: "auto" }),
     ];
     expect(mergePbHistory(manual, auto)).toEqual(manual);
+  });
+});
+
+describe("pickCurrentPbs", () => {
+  it("returns one row per distance and prefers a manual row on ties", () => {
+    const rows = [
+      pb({ id: 5, distance_m: 10000, label: "10k", time_s: 2898, source: "manual" }),
+      pb({ id: 570, distance_m: 10000, label: "10k", time_s: 2898, source: "auto" }),
+      pb({ id: 7, distance_m: 5000, time_s: 1400, source: "auto" }),
+      pb({ id: 8, distance_m: 5000, time_s: 1500, source: "manual" }),
+      pb({ id: 9, distance_m: 1500, label: "1500 m", time_s: 365, source: "auto" }),
+    ];
+    expect(pickCurrentPbs(rows).map((row) => [row.distance_m, row.id])).toEqual([
+      [1500, 9],
+      [5000, 7],
+      [10000, 5],
+    ]);
   });
 });
 
