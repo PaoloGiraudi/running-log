@@ -69,44 +69,65 @@ test("uses the account shoe target for inherited pairs and per-shoe overrides", 
   const active = () => page.locator(".shoes").first();
   const daily = () => active().locator("article").filter({ hasText: "Example Daily Trainer" });
   const racer = () => active().locator("article").filter({ hasText: "Example Race Flat" });
+  const sheet = page.getByRole("dialog", { name: "Edit shoes" });
+  const target = sheet.getByLabel(/Target km/);
+
+  async function openDailyEditor() {
+    await expect(async () => {
+      await daily().getByRole("button", { name: "Edit" }).click();
+      await expect(sheet).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+    await expect(target).toBeVisible();
+  }
+
+  // Playwright's fill() on a number input clears via keyboard Delete, which
+  // can miss if the drawer's focus trap moves focus asynchronously. Click the
+  // field and edit it with explicit key presses.
+  async function setTarget(value: string) {
+    await target.click();
+    await target.press("ControlOrMeta+a");
+    if (value) await target.pressSequentially(value);
+    else await target.press("Backspace");
+    await expect(target).toHaveValue(value);
+  }
 
   await expect(daily().getByText("of 700 km")).toBeVisible();
   await expect(racer().getByText("of 500 km")).toBeVisible();
 
+  async function saveShoeTarget(km: string) {
+    await page.goto("/settings");
+    await page.getByLabel("Shoe target (km)").fill(km);
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === "/"),
+      page.getByRole("button", { name: "Save" }).click(),
+    ]);
+  }
+
   // Change the account default: inherited pairs follow it, overrides do not.
-  await page.goto("/settings");
-  await page.getByLabel("Shoe target (km)").fill("650");
-  await page.getByRole("button", { name: "Save" }).click();
-  await page.waitForLoadState("networkidle");
+  await saveShoeTarget("650");
   await page.goto("/shoes");
   await expect(daily().getByText("of 650 km")).toBeVisible();
   await expect(racer().getByText("of 500 km")).toBeVisible();
 
-  // A per-shoe target overrides the default; clearing it inherits again.
-  const sheet = page.getByRole("dialog", { name: "Edit shoes" });
-  await expect(async () => {
-    await daily().getByRole("button", { name: "Edit" }).click();
-    await expect(sheet).toBeVisible({ timeout: 1500 });
-  }).toPass({ timeout: 15_000 });
-  await sheet.getByLabel(/Target km/).fill("400");
-  await sheet.getByRole("button", { name: "Save" }).click();
-  await expect(sheet).not.toBeVisible();
-  await expect(daily().getByText("of 400 km")).toBeVisible();
+  try {
+    // A per-shoe target overrides the default; clearing it inherits again.
+    await openDailyEditor();
+    await expect(target).toHaveValue("");
+    await setTarget("400");
+    await sheet.getByRole("button", { name: "Save" }).click();
+    await expect(sheet).not.toBeVisible();
+    await expect(daily().getByText("of 400 km")).toBeVisible();
 
-  await expect(async () => {
-    await daily().getByRole("button", { name: "Edit" }).click();
-    await expect(sheet).toBeVisible({ timeout: 1500 });
-  }).toPass({ timeout: 15_000 });
-  await sheet.getByLabel(/Target km/).fill("");
-  await sheet.getByRole("button", { name: "Save" }).click();
-  await expect(sheet).not.toBeVisible();
-  await expect(daily().getByText("of 650 km")).toBeVisible();
-
-  // Restore the default for later tests.
-  await page.goto("/settings");
-  await page.getByLabel("Shoe target (km)").fill("700");
-  await page.getByRole("button", { name: "Save" }).click();
-  await page.waitForLoadState("networkidle");
+    await openDailyEditor();
+    await expect(target).toHaveValue("400");
+    await setTarget("");
+    await sheet.getByRole("button", { name: "Save" }).click();
+    await expect(sheet).not.toBeVisible();
+    await expect(daily().getByText("of 650 km")).toBeVisible();
+  } finally {
+    // Restore the account default for later tests (and retries).
+    await saveShoeTarget("700");
+  }
 });
 
 test("double-clicking Save writes exactly one shoe", async ({ page }) => {
