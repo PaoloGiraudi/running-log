@@ -1,19 +1,43 @@
+<div align="center">
+  <img src="docs/hero.png" alt="Running Log - a self-hosted running dashboard" width="100%" />
+</div>
+
 # Running Log
 
 A self-hosted running dashboard on Cloudflare's free plan. It holds your runs,
 shoes, personal bests, GPS traces and weekly mileage; FitoTrack on your phone
 uploads new runs automatically.
 
-- **Dashboard** - SvelteKit on Cloudflare Workers, D1 for data, installable PWA.
-- **Ingest** - a small Worker that accepts FitoTrack's GPX auto-export.
-- **Sign-in** - Cloudflare Access (one-time PIN by default). No passwords in
-  this codebase, no third-party analytics, no public data.
-- **Ownership** - one D1 database in your Cloudflare account. Export it with
-  `wrangler d1 export` whenever you like; the schema is plain SQLite.
+[![MIT License](https://img.shields.io/github/license/PaoloGiraudi/running-log?style=flat-square&color=9ec5e8)](LICENSE)
+[![Cloudflare Workers + D1](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-9ec5e8?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+[![SvelteKit 5](https://img.shields.io/badge/SvelteKit-5-9ec5e8?style=flat-square&logo=svelte&logoColor=white)](https://svelte.dev/)
+[![Installable PWA](https://img.shields.io/badge/PWA-installable-9ec5e8?style=flat-square)](https://web.dev/explore/progressive-web-apps)
+
+## Features
+
+- **Overview** - week, month, year and all-time distance, time, pace and run
+  count with an activity chart; recent runs and current PB cards.
+- **Runs** - filter by year, shoe, source, tag or races only. Log treadmill or
+  unrecorded runs by hand; correct any run's title, shoe, notes, distance, time,
+  date, tags and race flag.
+- **Run detail** - route map, per-km splits with moving-time pace and elevation
+  gain, and automatic interval detection (warmup, reps, rests, cooldown) from
+  GPS tracks or entered splits.
+- **Personal bests** - standard-distance efforts detected automatically from
+  GPS tracks and entered splits, with full history and improvement deltas;
+  intervals and implausible efforts are ignored. Record or correct entries by
+  hand.
+- **Shoes** - rotation mileage against a 700 km target, one default shoe for
+  new runs, and retired pairs kept for history.
+- **Installable PWA** - dark, responsive UI for desktop and phone with a cached
+  offline shell.
+- **Private by design** - Cloudflare Access (one-time PIN or SSO) in front of
+  the dashboard, the Access JWT verified on every request, no passwords or
+  third-party analytics, and one D1 database in your Cloudflare account.
 
 ## Quick start
 
-One command installs a local copy (no Cloudflare account needed):
+Install a local copy without a Cloudflare account:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/PaoloGiraudi/running-log/main/install.sh | sh
@@ -36,9 +60,10 @@ pnpm run dev
 ```
 
 The local database starts empty; `MOCK_DATA=1` in
-`apps/runs-dashboard/.dev.vars` serves synthetic demo fixtures instead.
+`apps/runs-dashboard/.dev.vars` serves synthetic demo fixtures instead. See
+[`SETUP.md`](SETUP.md) for the full local and Cloudflare setup.
 
-When you want it on the internet, deploy it:
+### Deploy to Cloudflare
 
 ```sh
 pnpm run create
@@ -46,11 +71,10 @@ pnpm run create
 
 The wizard asks for the dashboard hostname, the email addresses allowed to
 sign in, and your timezone. Pick a default shoe later with the checkbox on the
-Shoes page. It then shows a complete plan of what will be created or reused.
-After you confirm, it creates
-the D1 database, applies migrations, generates the ingest token, provisions
-Cloudflare Access through Terraform, and offers to deploy both Workers. At the
-end it prints the FitoTrack upload URL.
+Shoes page. It shows a complete plan of what will be created or reused, then
+creates the D1 database, applies migrations, generates the ingest token,
+provisions Cloudflare Access through Terraform, and offers to deploy both
+Workers. At the end it prints the FitoTrack upload URL.
 
 Preview the whole Cloudflare user flow without changing anything:
 
@@ -60,9 +84,9 @@ pnpm run create -- --dry-run
 
 The dry run is read-only: it renders configs only in memory, checks account,
 zone, D1 and Access where credentials permit, and never writes local files,
-creates cloud resources, runs migrations, or deploys Workers. Use
-`--no-deploy` on a real run to provision everything but skip publishing the
-Workers until later.
+creates cloud resources, runs migrations, or deploys Workers. Use `--no-deploy`
+on a real run to provision everything but skip publishing the Workers until
+later.
 
 Non-interactive Cloudflare setup:
 
@@ -72,10 +96,10 @@ pnpm run create -- --yes \
   --domain runs.example.com --emails you@example.com --tz UTC
 ```
 
-## Prerequisites
+### Requirements for Cloudflare mode
 
 - Node 22+ (24 recommended) and pnpm 11+ (`corepack enable`).
-- A Cloudflare account with a domain (zone) added, for Cloudflare mode.
+- A Cloudflare account with a domain (zone) added.
 - **Zero Trust enabled once** in the Cloudflare dashboard (Zero Trust > Enable
   Access). This one step is manual because it creates the organization; the
   free plan is enough.
@@ -88,7 +112,19 @@ pnpm run create -- --yes \
 Cloudflare Access requires a custom domain; `*.workers.dev` cannot be protected.
 That is why the dashboard asks for a hostname you own.
 
-## After setup
+## Connect FitoTrack
+
+Connect FitoTrack once: **Settings > Database > Auto Export > `workout-gpx` >
+`http-post`** and paste the URL printed by the wizard:
+
+```
+https://fitotrack-ingest.<your-subdomain>.workers.dev/fitotrack/<ENDPOINT_TOKEN>
+```
+
+The token in the path is the only credential - treat it like a password. Rotate
+it with `pnpm run setup --force` and redeploy.
+
+## Managing your install
 
 ```sh
 ./tracker dev       # local dashboard (local D1)
@@ -116,17 +152,7 @@ a separate, explicit step. The tracker command shows a cached update notice
 when a newer release is known; set `RUNS_TRACKER_NO_UPDATE_CHECK=1` to disable
 the background check.
 
-Connect FitoTrack once: **Settings > Database > Auto Export > `workout-gpx` >
-`http-post`** and paste the URL printed by the wizard:
-
-```
-https://fitotrack-ingest.<your-subdomain>.workers.dev/fitotrack/<ENDPOINT_TOKEN>
-```
-
-The token in the path is the only credential - treat it like a password. Rotate
-it with `pnpm run setup --force` and redeploy.
-
-## Manual setup
+### Manual setup
 
 If you prefer to run each step yourself, see [`SETUP.md`](SETUP.md). The short
 version:
@@ -139,22 +165,82 @@ pnpm run deploy:runs -- --dry-run   # inspect the deploy plan, upload nothing
 pnpm run deploy:runs           # publish when ready
 ```
 
-## Using an agent
-
-See [`packages/create-runs-tracker/template-base/AGENT_PROMPT.md`](packages/create-runs-tracker/template-base/AGENT_PROMPT.md)
-for a copy-paste prompt that walks a coding agent through installing and
-verifying the project.
-
-## Layout
+## How it works
 
 ```
-apps/runs-dashboard/   dashboard + D1 queries + Access verification
+FitoTrack (GPX auto-export)
+        │  POST /fitotrack/<token>
+        ▼
+fitotrack-ingest Worker ──► Cloudflare D1 (`runs`) ◄── runs-dashboard (SvelteKit PWA)
+                                                              ▲
+                                                    Cloudflare Access
+```
+
+- **Dashboard** (`apps/runs-dashboard`) - SvelteKit + Svelte 5 on Cloudflare
+  Workers; reads and writes D1, verifies the Cloudflare Access JWT on every
+  request, installable PWA.
+- **Ingest** (`apps/fitotrack-ingest`) - a small Worker that accepts
+  FitoTrack's GPX auto-export and inserts new runs idempotently.
+- **Database** (`migrations/runs`) - one D1 database (`runs`) with an
+  append-only SQLite schema. Export it whenever you like with
+  `pnpm exec wrangler d1 export runs --remote --output runs.sql`; D1 Time
+  Travel keeps 30 days of point-in-time restores.
+- **Tooling** - pnpm workspace + Vite+ (`vp`), wrangler per app, Terraform
+  optional for Access (`infra/`).
+
+## Privacy and data notes
+
+- GPS traces and training history are sensitive. Keep the Access policy narrow,
+  do not add analytics, and do not log request bodies (GPX) in the Worker.
+- The dashboard has no passwords, sessions or login routes. Cloudflare Access
+  gates the hostname and the app verifies the signed JWT against the team JWKS
+  on every request; misconfiguration fails closed (403/503).
+- `runs.gpx` holds raw GPX (up to ~160 KB/row). Never `SELECT *`; only the run
+  detail page reads that column.
+- Ownership stays with you: one D1 database in your Cloudflare account, plain
+  SQLite, exportable at any time. See [`SETUP.md`](SETUP.md) for backup and
+  exit notes.
+
+## Project layout
+
+```
+apps/runs-dashboard/   dashboard + D1 queries + Access verification + PWA
 apps/fitotrack-ingest/ FitoTrack GPX ingest Worker
 migrations/runs/       append-only SQLite schema
 scripts/               setup, deploy, updates and the interactive wizard
 infra/                 Cloudflare Access as Terraform (optional)
 packages/              local scaffold tooling
+docs/                  README hero image
 ```
+
+## Development
+
+From the repo root:
+
+```sh
+pnpm install
+pnpm run setup --local-only
+pnpm run dev                # dashboard at http://localhost:5173
+pnpm run check              # svelte-check
+pnpm run test               # unit + Vitest Browser Mode tests
+pnpm run test:e2e           # Playwright E2E against a mock-mode dev server
+pnpm run build              # adapter build
+```
+
+`pnpm run test:e2e` requires `MOCK_DATA=1` and empty `ACCESS_*` values in
+`apps/runs-dashboard/.dev.vars`; install Chromium once with
+`pnpm --filter runs-dashboard exec playwright install chromium`. Local dev uses
+a fixed `dev@localhost` identity and bypasses Access.
+
+See [`apps/runs-dashboard/AGENTS.md`](apps/runs-dashboard/AGENTS.md) and
+[`apps/fitotrack-ingest/AGENTS.md`](apps/fitotrack-ingest/AGENTS.md) for
+architecture notes and contributor conventions.
+
+## Using an agent
+
+See [`packages/create-runs-tracker/template-base/AGENT_PROMPT.md`](packages/create-runs-tracker/template-base/AGENT_PROMPT.md)
+for a copy-paste prompt that walks a coding agent through installing and
+verifying the project.
 
 ## Stack
 
@@ -166,11 +252,6 @@ packages/              local scaffold tooling
   `wrangler d1 migrations apply`.
 - **Tooling:** pnpm workspace + Vite+ (`vp`), wrangler per app.
 
-## Data notes
+## License
 
-- GPS traces and training history are sensitive. Keep the Access policy narrow,
-  do not add analytics, and do not log request bodies (GPX) in the Worker.
-- `runs.gpx` holds raw GPX (up to ~160 KB/row). Never `SELECT *`; only the run
-  detail page reads that column.
-- See [`SETUP.md`](SETUP.md) for Cloudflare setup, updates, backup and data
-  notes.
+MIT - see [LICENSE](LICENSE).

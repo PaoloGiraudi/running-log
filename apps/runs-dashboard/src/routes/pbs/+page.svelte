@@ -50,7 +50,9 @@
 										<Table.ColumnHeaderCell class="num">Improvement</Table.ColumnHeaderCell>
 									</Table.Column>
 									<Table.Column id="edit" textValue="Edit">
-										<Table.ColumnHeaderCell class="actions">Edit</Table.ColumnHeaderCell>
+										<Table.ColumnHeaderCell class="actions">
+											<span class="sr-only">Edit</span>
+										</Table.ColumnHeaderCell>
 									</Table.Column>
 								</Table.Row>
 							</Table.Header>
