@@ -57,9 +57,11 @@ The direct way, no prompts:
 
 ```sh
 pnpm run setup --dry-run \
-  --domain runs.example.com --emails you@example.com [--tz UTC]
+  --domain runs.example.com --emails you@example.com [--tz UTC] \
+  [--shoe-target-km 700]
 CLOUDFLARE_API_TOKEN=... pnpm run setup \
-  --domain runs.example.com --emails you@example.com [--tz UTC]
+  --domain runs.example.com --emails you@example.com [--tz UTC] \
+  [--shoe-target-km 700]
 ```
 
 The first command only prints the plan; the second applies it after you have
@@ -117,7 +119,9 @@ Local dev bypasses Access with a fixed `dev@localhost` identity (see
 (gitignored) with empty overrides.
 
 The first page load creates your `settings` row; its timezone seeds from
-Cloudflare geolocation in production and is editable at `/settings`.
+Cloudflare geolocation in production, its shoe target seeds from the
+deployment's `DEFAULT_SHOE_TARGET_KM` var (700 by default), and both are
+editable at `/settings`. Each shoe can override the target on the Shoes page.
 
 Add `MOCK_DATA=1` to that `.dev.vars` to serve deterministic mock runs for UI
 work; otherwise the local D1 database is used (initially empty). In mock mode
@@ -182,7 +186,7 @@ optional shoe, tags and cumulative splits. They are stored as
 This project is a generated scaffold, not a clone of the public repository.
 The optional `git init` is useful for your own commits, but it does not create
 upstream release history or configure an `origin` remote. Release updates are
-therefore unsupported here: `./tracker update` and `./tracker update --check`
+therefore unsupported here: `./tracker.sh update` and `./tracker.sh update --check`
 explain this and exit before fetching or changing files. Background update
 checks are disabled as well.
 

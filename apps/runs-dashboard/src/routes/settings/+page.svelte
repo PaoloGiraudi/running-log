@@ -4,6 +4,10 @@
 	import type { ActionData, PageData } from './$types';
 	import Page from '#lib/components/Page.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
+	import {
+		MAX_SHOE_TARGET_KM,
+		MIN_SHOE_TARGET_KM
+	} from '#lib/shoes.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>
@@ -36,6 +40,21 @@
 				value={form?.tz ?? data.tz}
 			/>
 			<p class="hint">IANA zone - sets week and month boundaries</p>
+		</div>
+
+		<div class="field">
+			<label for="shoe-target">Shoe target (km)</label>
+			<Input
+				id="shoe-target"
+				name="shoe_target_km"
+				type="number"
+				min={MIN_SHOE_TARGET_KM}
+				max={MAX_SHOE_TARGET_KM}
+				step="1"
+				required
+				value={form?.shoe_target_km ?? data.shoe_target_km}
+			/>
+			<p class="hint">Default replacement mileage for shoes; each pair can override it</p>
 		</div>
 
 		{#if form?.error}

@@ -88,6 +88,8 @@ export interface Shoe {
   retired_on: string | null;
   /** 1 = assigned to new ingest runs when they arrive without a shoe. */
   is_default: number;
+  /** Per-pair mileage target in km; null uses settings.shoe_target_km. */
+  target_km: number | null;
   notes: string | null;
 }
 
@@ -99,6 +101,7 @@ export interface ShoeCreate {
   /** ISO-8601 date, nullable. */
   purchased_on: string | null;
   is_default: number;
+  target_km: number | null;
   notes: string | null;
 }
 

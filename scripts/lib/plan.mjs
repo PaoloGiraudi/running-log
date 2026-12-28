@@ -32,6 +32,7 @@ function parseDashboard(text) {
   return {
     domain: /"pattern":\s*"([^"]+)"/.exec(text)?.[1] ?? "",
     databaseName: /"database_name":\s*"([^"]+)"/.exec(text)?.[1] ?? "",
+    shoeTargetKm: /"DEFAULT_SHOE_TARGET_KM":\s*"([^"]*)"/.exec(text)?.[1] ?? "",
   };
 }
 
@@ -195,6 +196,7 @@ export async function createPlan({
   team = "",
   account = "",
   timezone = "",
+  shoeTargetKm = "",
   dbName = "",
   force = false,
   planOnly = true,
@@ -218,6 +220,9 @@ export async function createPlan({
   const plannedEmails = normalizeEmails(emails);
   const plannedDbName = String(dbName || ing.databaseName || dash.databaseName || "runs").trim();
   const plannedTz = String(timezone || ing.timezone || state.timezone || "UTC").trim();
+  const plannedShoeTargetKm = String(
+    shoeTargetKm || dash.shoeTargetKm || state.shoeTargetKm || "700",
+  ).trim();
   const migrations = migrationFiles(root);
 
   const ingestVars = path.join(root, "apps", "fitotrack-ingest", ".dev.vars");
@@ -406,6 +411,7 @@ export async function createPlan({
       emails: plannedEmails,
       dbName: plannedDbName,
       timezone: plannedTz,
+      shoeTargetKm: plannedShoeTargetKm,
       force: Boolean(force),
     },
     local,
@@ -452,6 +458,7 @@ export function renderPlan(plan) {
     `  access       ${plan.choices.emails.length ? bold(plan.choices.emails.join(", ")) : dim("none (Access skipped)")}`,
   );
   lines.push(`  timezone     ${bold(plan.choices.timezone)}`);
+  lines.push(`  shoe target  ${bold(plan.choices.shoeTargetKm)} km`);
   lines.push(`  database     ${bold(plan.choices.dbName)}`);
   lines.push("");
 

@@ -292,7 +292,7 @@ void test("a cached notice is shown only for an available newer version", () => 
     latestVersion: "0.2.0",
     updateAvailable: true,
   });
-  assert.match(cachedUpdateNotice(root), /0\.2\.0 is available.*\.\/tracker update/s);
+  assert.match(cachedUpdateNotice(root), /0\.2\.0 is available.*\.\/tracker\.sh update/s);
   // A manual update to the cached target makes the notice stale.
   fs.writeFileSync(path.join(root, "VERSION"), "0.2.0\n");
   assert.equal(cachedUpdateNotice(root), "");

@@ -16,11 +16,13 @@
 		purchased_on: string | null;
 		retired_on: string | null;
 		is_default: number;
+		target_km: number | null;
 		notes: string | null;
 	}
 
 	interface ShoeFormOptions {
 		maxField: number;
+		defaultTargetKm: number;
 		mock: boolean;
 	}
 
@@ -48,6 +50,7 @@
 	let purchasedOn = $state('');
 	let retiredOn = $state('');
 	let isDefault = $state(false);
+	let targetKm = $state<number | undefined>(undefined);
 	let notes = $state('');
 
 	function reset() {
@@ -57,6 +60,7 @@
 		purchasedOn = shoe?.purchased_on ?? '';
 		retiredOn = shoe?.retired_on ?? '';
 		isDefault = shoe?.is_default === 1;
+		targetKm = shoe?.target_km ?? undefined;
 		notes = shoe?.notes ?? '';
 		submitting = false;
 	}
@@ -149,6 +153,20 @@
 				<div class="field">
 					<label for="{uid}-purchased">Purchased on</label>
 					<Input id="{uid}-purchased" name="purchased_on" type="date" bind:value={purchasedOn} />
+				</div>
+
+				<div class="field">
+					<label for="{uid}-target">Target km (empty = default {formOptions.defaultTargetKm})</label>
+					<Input
+						id="{uid}-target"
+						name="target_km"
+						type="number"
+						min="50"
+						max="5000"
+						step="1"
+						placeholder="Default ({formOptions.defaultTargetKm})"
+						bind:value={targetKm}
+					/>
 				</div>
 
 				{#if isEdit}

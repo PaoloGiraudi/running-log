@@ -294,7 +294,7 @@ export async function shoes(db: D1Database): Promise<Shoe[]> {
   if (isMockMode()) return mock.shoes();
   const rows = await queryAll<Record<string, unknown>>(
     db,
-    "SELECT id, brand, model, nickname, purchased_on, retired_on, is_default, notes FROM shoes ORDER BY retired_on IS NOT NULL, id",
+    "SELECT id, brand, model, nickname, purchased_on, retired_on, is_default, target_km, notes FROM shoes ORDER BY retired_on IS NOT NULL, id",
   );
   return rows.map((r) => ({
     id: Number(r.id),
@@ -304,6 +304,7 @@ export async function shoes(db: D1Database): Promise<Shoe[]> {
     purchased_on: textOrNull(r.purchased_on),
     retired_on: textOrNull(r.retired_on),
     is_default: Number(r.is_default ?? 0),
+    target_km: r.target_km == null ? null : Number(r.target_km),
     notes: textOrNull(r.notes),
   }));
 }

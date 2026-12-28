@@ -71,7 +71,7 @@ for (const relative of [
   "migrations/runs",
   "infra",
   "install.sh",
-  "tracker",
+  "tracker.sh",
   "VERSION",
   "scripts/install.mjs",
   "scripts/tracker.mjs",

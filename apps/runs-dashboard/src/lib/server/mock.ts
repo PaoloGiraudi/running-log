@@ -114,6 +114,7 @@ function build(): Data {
       purchased_on: "2025-01-06",
       retired_on: null,
       is_default: 1,
+      target_km: null,
       notes: "demo daily trainer",
       created_at: "2025-01-06T00:00:00.000Z",
     },
@@ -125,6 +126,7 @@ function build(): Data {
       purchased_on: "2025-04-02",
       retired_on: null,
       is_default: 0,
+      target_km: 500,
       notes: null,
       created_at: "2025-04-02T00:00:00.000Z",
     },
@@ -136,6 +138,7 @@ function build(): Data {
       purchased_on: "2024-02-01",
       retired_on: "2025-12-15",
       is_default: 0,
+      target_km: null,
       notes: "demo retired pair",
       created_at: "2024-02-01T00:00:00.000Z",
     },
@@ -147,6 +150,7 @@ function build(): Data {
       purchased_on: "2025-09-01",
       retired_on: null,
       is_default: 0,
+      target_km: null,
       notes: null,
       created_at: "2025-09-01T00:00:00.000Z",
     },
@@ -847,6 +851,7 @@ export async function createShoe(input: ShoeCreate): Promise<number> {
     purchased_on: input.purchased_on,
     retired_on: null,
     is_default: input.is_default ? 1 : 0,
+    target_km: input.target_km,
     notes: input.notes,
     created_at: new Date().toISOString(),
   });
@@ -867,6 +872,7 @@ export async function updateShoe(id: number, edit: ShoeEdit): Promise<boolean> {
   shoe.purchased_on = edit.purchased_on;
   shoe.retired_on = edit.retired_on;
   shoe.is_default = isDefault;
+  shoe.target_km = edit.target_km;
   shoe.notes = edit.notes;
   return true;
 }
@@ -928,6 +934,7 @@ export async function shoes(): Promise<Shoe[]> {
       purchased_on: s.purchased_on,
       retired_on: s.retired_on,
       is_default: s.is_default,
+      target_km: s.target_km,
       notes: s.notes,
     }));
 }

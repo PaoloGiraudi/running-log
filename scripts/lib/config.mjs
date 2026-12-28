@@ -50,6 +50,7 @@ function cleanState(state) {
     "accessTeam",
     "accessAud",
     "timezone",
+    "shoeTargetKm",
   ]) {
     if (state[key] != null) clean[key] = String(state[key]);
   }
@@ -91,6 +92,7 @@ function parseDashboard(text) {
     domain: parsedValue(text, /"pattern":\s*"([^"]*)"/),
     accessTeam: parsedValue(text, /"ACCESS_TEAM_DOMAIN":\s*"([^"]*)"/),
     accessAud: parsedValue(text, /"ACCESS_AUD":\s*"([^"]*)"/),
+    shoeTargetKm: parsedValue(text, /"DEFAULT_SHOE_TARGET_KM":\s*"([^"]*)"/),
     databaseId: parsedValue(text, /"database_id":\s*"([^"]*)"/),
     databaseName: parsedValue(text, /"database_name":\s*"([^"]*)"/),
   };
@@ -134,6 +136,7 @@ export function syncConfigState(root) {
     domain: dashboard.domain ?? previous.domain ?? "runs.example.com",
     accessTeam: dashboard.accessTeam ?? previous.accessTeam ?? "",
     accessAud: dashboard.accessAud ?? previous.accessAud ?? "",
+    shoeTargetKm: dashboard.shoeTargetKm ?? previous.shoeTargetKm ?? "700",
     timezone: ingest.timezone ?? previous.timezone ?? "UTC",
   });
 }
@@ -183,6 +186,11 @@ export function prepareConfigs(root, overrides = {}, { write = true } = {}) {
     dashboardDefaults.accessTeam,
   );
   const accessAud = resolveValue(oldDashboard.accessAud, "accessAud", dashboardDefaults.accessAud);
+  const shoeTargetKm = resolveValue(
+    oldDashboard.shoeTargetKm,
+    "shoeTargetKm",
+    dashboardDefaults.shoeTargetKm || "700",
+  );
   const databaseId = resolveValue(
     firstActualValue(oldDashboard.databaseId, oldIngest.databaseId),
     "databaseId",
@@ -199,6 +207,7 @@ export function prepareConfigs(root, overrides = {}, { write = true } = {}) {
   dashboard = replaceValue(dashboard, /("pattern":\s*")[^"]*(")/, domain);
   dashboard = replaceValue(dashboard, /("ACCESS_TEAM_DOMAIN":\s*")[^"]*(")/, accessTeam);
   dashboard = replaceValue(dashboard, /("ACCESS_AUD":\s*")[^"]*(")/, accessAud);
+  dashboard = replaceValue(dashboard, /("DEFAULT_SHOE_TARGET_KM":\s*")[^"]*(")/, shoeTargetKm);
   dashboard = replaceValue(dashboard, /("database_id":\s*")[^"]*(")/, databaseId);
   dashboard = replaceValue(dashboard, /("database_name":\s*")[^"]*(")/, databaseName);
 
@@ -219,6 +228,7 @@ export function prepareConfigs(root, overrides = {}, { write = true } = {}) {
     accessTeam,
     accessAud,
     timezone,
+    shoeTargetKm,
   });
 
   if (write) {

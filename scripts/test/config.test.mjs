@@ -33,7 +33,8 @@ function writeTemplates(root) {
   "routes": [{ "pattern": "runs.example.com", "custom_domain": true }],
   "vars": {
     "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "",
+    "DEFAULT_SHOE_TARGET_KM": "700"
   },
   "d1_databases": [{ "database_name": "runs", "database_id": "" }]
 }
@@ -71,6 +72,7 @@ void test("standalone templates render ignored configs and persist non-secret ch
   assert.equal(fs.existsSync(configPaths(root).dashboard), true);
   assert.equal(fs.existsSync(configPaths(root).ingest), true);
   assert.equal(readConfigState(root).timezone, "UTC");
+  assert.equal(readConfigState(root).shoeTargetKm, "700");
 
   // Simulate setup/access patching the generated files, then syncing local
   // state. The tracked templates stay untouched.
@@ -81,6 +83,7 @@ void test("standalone templates render ignored configs and persist non-secret ch
       .replace('"pattern": "runs.example.com"', '"pattern": "runs.mine.test"')
       .replace('"ACCESS_TEAM_DOMAIN": ""', '"ACCESS_TEAM_DOMAIN": "team.cloudflareaccess.com"')
       .replace('"ACCESS_AUD": ""', '"ACCESS_AUD": "abc123"')
+      .replace('"DEFAULT_SHOE_TARGET_KM": "700"', '"DEFAULT_SHOE_TARGET_KM": "650"')
       .replace('"database_id": ""', '"database_id": "db-123"'),
   );
   fs.writeFileSync(
@@ -95,6 +98,7 @@ void test("standalone templates render ignored configs and persist non-secret ch
   assert.equal(state.databaseId, "db-123");
   assert.equal(state.accessTeam, "team.cloudflareaccess.com");
   assert.equal(state.accessAud, "abc123");
+  assert.equal(state.shoeTargetKm, "650");
   assert.equal(state.timezone, "America/New_York");
   assert.equal(fs.readFileSync(configPaths(root).dashboardTemplate, "utf8"), templateBefore);
 
@@ -103,6 +107,7 @@ void test("standalone templates render ignored configs and persist non-secret ch
   const rendered = prepareConfigs(root);
   assert.match(rendered.dashboard, /"pattern": "runs\.mine\.test"/);
   assert.match(rendered.dashboard, /"ACCESS_AUD": "abc123"/);
+  assert.match(rendered.dashboard, /"DEFAULT_SHOE_TARGET_KM": "650"/);
   assert.match(rendered.dashboard, /"database_id": "db-123"/);
   assert.match(rendered.ingest, /DISPLAY_TZ = "America\/New_York"/);
   assert.equal(fs.existsSync(configPaths(root).state), true);
@@ -117,6 +122,9 @@ void test("manual edits to rendered configs win over saved state", () => {
 
   // Changing the rendered file is the documented way to adjust local config;
   // the next render must keep it instead of reverting to saved state.
+  assert.equal(prepareConfigs(root, { shoeTargetKm: "800" }).state.shoeTargetKm, "800");
+  assert.match(prepareConfigs(root).dashboard, /"DEFAULT_SHOE_TARGET_KM": "800"/);
+
   fs.writeFileSync(
     configPaths(root).ingest,
     fs

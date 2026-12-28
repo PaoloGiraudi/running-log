@@ -27,8 +27,9 @@ uploads new runs automatically.
   GPS tracks and entered splits, with full history and improvement deltas;
   intervals and implausible efforts are ignored. Record or correct entries by
   hand.
-- **Shoes** - rotation mileage against a 700 km target, one default shoe for
-  new runs, and retired pairs kept for history.
+- **Shoes** - rotation mileage against a configurable default target (700 km
+  by default, chosen during setup and editable in Settings with a per-pair
+  override), one default shoe for new runs, and retired pairs kept for history.
 - **Installable PWA** - dark, responsive UI for desktop and phone with a cached
   offline shell.
 - **Private by design** - Cloudflare Access (one-time PIN or SSO) in front of
@@ -70,8 +71,8 @@ pnpm run create
 ```
 
 The wizard asks for the dashboard hostname, the email addresses allowed to
-sign in, and your timezone. Pick a default shoe later with the checkbox on the
-Shoes page. It shows a complete plan of what will be created or reused, then
+sign in, your timezone, and the default shoe mileage target (700 km unless you
+change it). Pick a default shoe later with the checkbox on the Shoes page. It shows a complete plan of what will be created or reused, then
 creates the D1 database, applies migrations, generates the ingest token,
 provisions Cloudflare Access through Terraform, and offers to deploy both
 Workers. At the end it prints the FitoTrack upload URL.
@@ -93,7 +94,8 @@ Non-interactive Cloudflare setup:
 ```sh
 export CLOUDFLARE_API_TOKEN=...       # Access: Apps and Policies Edit
 pnpm run create -- --yes \
-  --domain runs.example.com --emails you@example.com --tz UTC
+  --domain runs.example.com --emails you@example.com --tz UTC \
+  --shoe-target-km 700
 ```
 
 ### Requirements for Cloudflare mode
@@ -127,9 +129,9 @@ it with `pnpm run setup --force` and redeploy.
 ## Managing your install
 
 ```sh
-./tracker dev       # local dashboard (local D1)
-./tracker setup --local-only
-./tracker deploy    # explicit deploy of both Workers
+./tracker.sh dev       # local dashboard (local D1)
+./tracker.sh setup --local-only
+./tracker.sh deploy    # explicit deploy of both Workers
 pnpm run check      # svelte-check
 pnpm run test       # unit + browser tests
 pnpm exec playwright install chromium   # once, for the browser tests
@@ -142,13 +144,13 @@ code. The updater refuses to run if you have tracked local changes or local
 commits that would be overwritten; it never stashes or resets work.
 
 ```sh
-./tracker update --check    # check GitHub without changing anything
-./tracker update            # review, then update local code
-./tracker update --deploy   # update local code, apply remote migrations, deploy
+./tracker.sh update --check    # check GitHub without changing anything
+./tracker.sh update            # review, then update local code
+./tracker.sh update --deploy   # update local code, apply remote migrations, deploy
 ```
 
 Updating local code does not deploy Workers or touch Cloudflare. `--deploy` is
-a separate, explicit step. The tracker command shows a cached update notice
+a separate, explicit step. The `./tracker.sh` command shows a cached update notice
 when a newer release is known; set `RUNS_TRACKER_NO_UPDATE_CHECK=1` to disable
 the background check.
 

@@ -20,14 +20,15 @@ export async function createShoe(db: D1Database, shoe: ShoeCreate): Promise<numb
     statements.push({ sql: "UPDATE shoes SET is_default = 0 WHERE is_default = 1" });
   }
   statements.push({
-    sql: `INSERT INTO shoes (brand, model, nickname, purchased_on, is_default, notes, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    sql: `INSERT INTO shoes (brand, model, nickname, purchased_on, is_default, target_km, notes, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       shoe.brand,
       shoe.model,
       shoe.nickname,
       shoe.purchased_on,
       isDefault,
+      shoe.target_km,
       shoe.notes,
       new Date().toISOString(),
     ],
@@ -56,7 +57,7 @@ export async function updateShoe(db: D1Database, id: number, edit: ShoeEdit): Pr
   statements.push({
     sql: `UPDATE shoes
           SET brand = ?, model = ?, nickname = ?, purchased_on = ?, retired_on = ?,
-              is_default = ?, notes = ?
+              is_default = ?, target_km = ?, notes = ?
           WHERE id = ?`,
     args: [
       edit.brand,
@@ -65,6 +66,7 @@ export async function updateShoe(db: D1Database, id: number, edit: ShoeEdit): Pr
       edit.purchased_on,
       edit.retired_on,
       isDefault,
+      edit.target_km,
       edit.notes,
       id,
     ],

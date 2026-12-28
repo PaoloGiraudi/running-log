@@ -7,7 +7,7 @@
 		label,
 		km,
 		runs,
-		targetKm = 700,
+		targetKm,
 		retired = false,
 		isDefault = false,
 		lastUsed = 'never',
@@ -19,7 +19,7 @@
 		label: string;
 		km: number;
 		runs: number;
-		targetKm?: number;
+		targetKm: number;
 		retired?: boolean;
 		isDefault?: boolean;
 		lastUsed?: string;

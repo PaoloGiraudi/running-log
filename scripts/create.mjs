@@ -10,7 +10,7 @@
 //
 //   node scripts/create.mjs --yes \
 //     --domain runs.example.com --emails you@example.com \
-//     --tz UTC [--team <name>] [--account <id>] \
+//     --tz UTC [--shoe-target-km 700] [--team <name>] [--account <id>] \
 //     [--no-deploy] [--dry-run]
 //
 // A dry run makes no changes at all: it renders configs only in memory, does
@@ -43,6 +43,7 @@ const nonInteractive = args.includes("--yes") || args.includes("--non-interactiv
 const flagDomain = flag("--domain");
 const flagEmails = flag("--emails");
 const flagTz = flag("--tz");
+const flagShoeTargetKm = flag("--shoe-target-km");
 const flagTeam = flag("--team");
 const flagAccount = flag("--account");
 // Render preview configs in memory; the real setup writes them only after the
@@ -100,7 +101,7 @@ if (nonInteractive) {
   log(dim("Non-interactive: using CLI flags."));
 } else {
   log(
-    `Answer ${bold("3 questions")} to review the plan.${dryRun ? dim(" Dry run: no changes.") : ""}`,
+    `Answer ${bold("4 questions")} to review the plan.${dryRun ? dim(" Dry run: no changes.") : ""}`,
   );
 }
 log();
@@ -234,12 +235,21 @@ if (flagTz && !isValidTimeZone(flagTz)) {
   process.exit(1);
 }
 
+function isValidShoeTarget(value) {
+  return /^\d+$/.test(value) && Number(value) >= 50 && Number(value) <= 5000;
+}
+
+if (flagShoeTargetKm && !isValidShoeTarget(flagShoeTargetKm)) {
+  console.error(red(`Invalid --shoe-target-km "${flagShoeTargetKm}". Use 50-5000 (whole km).`));
+  process.exit(1);
+}
+
 if (!nonInteractive) {
   log();
   rule("questions");
   log(dim("Press Enter to accept the suggestion in brackets."));
   log();
-  log(`  ${bold("1/3")} App address`);
+  log(`  ${bold("1/4")} App address`);
   log(dim("      A domain in your Cloudflare account, e.g. runs.yourname.com"));
   log(dim("      (workers.dev cannot use Access)."));
 }
@@ -266,12 +276,12 @@ if (provisionAccess && !emails) {
     s.split(",").every((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())) ||
     "Use full emails, comma-separated.";
   log();
-  log(`  ${bold("2/3")} Allowed emails`);
+  log(`  ${bold("2/4")} Allowed emails`);
   log(dim("      Comma-separated; anyone listed can sign in."));
   emails = await ask(question("Email addresses: "), { validate: isEmails });
 } else if (!emails) {
   log();
-  log(dim("2/3 Allowed emails - already configured"));
+  log(dim("2/4 Allowed emails - already configured"));
 }
 
 const initialIngest = preparedConfigs?.ingest ?? readText(INGEST_CONFIG);
@@ -283,11 +293,27 @@ if (!tz) {
   if (nonInteractive) tz = tzDefault;
   else {
     log();
-    log(`  ${bold("3/3")} Timezone`);
+    log(`  ${bold("3/4")} Timezone`);
     log(dim("      For times and generated run names."));
     tz = await ask(question(`Timezone ${dim(`[${tzDefault}]`)}: `), {
       validate: (s) => isValidTimeZone(s) || "Enter an IANA zone, e.g. UTC.",
       fallback: tzDefault,
+    });
+  }
+}
+
+const currentShoeTarget =
+  /"DEFAULT_SHOE_TARGET_KM":\s*"([^"]+)"/.exec(initialDashboard)?.[1] ?? "700";
+let shoeTargetKm = flagShoeTargetKm;
+if (!shoeTargetKm) {
+  if (nonInteractive) shoeTargetKm = currentShoeTarget;
+  else {
+    log();
+    log(`  ${bold("4/4")} Shoe mileage target`);
+    log(dim("      Default replacement km for shoes; each pair can override it later."));
+    shoeTargetKm = await ask(question(`Shoe target km ${dim(`[${currentShoeTarget}]`)}: `), {
+      validate: (s) => isValidShoeTarget(s) || "Enter a whole number between 50 and 5000.",
+      fallback: currentShoeTarget,
     });
   }
 }
@@ -306,6 +332,7 @@ const plan = await createPlan({
   team: flagTeam,
   account: flagAccount,
   timezone: tz,
+  shoeTargetKm,
   dbName: "runs",
   force: false,
   planOnly: dryRun,
@@ -335,7 +362,7 @@ if (provisionAccess) log(dim("Terraform will show its plan; type yes to allow it
 log(dim("This may take a minute."));
 log();
 
-const setupArgs = ["scripts/setup.mjs", "--tz", tz, "--quiet"];
+const setupArgs = ["scripts/setup.mjs", "--tz", tz, "--shoe-target-km", shoeTargetKm, "--quiet"];
 if (provisionAccess) setupArgs.push("--domain", domain, "--emails", emails);
 else if (domain !== route) setupArgs.push("--domain", domain);
 if (flagTeam) setupArgs.push("--team", flagTeam);

@@ -125,6 +125,6 @@ if (cloud) {
     console.log();
     console.log(green("Local setup is ready."));
     console.log("  pnpm run dev");
-    console.log("  ./tracker update --check");
+    console.log("  ./tracker.sh update --check");
   }
 }

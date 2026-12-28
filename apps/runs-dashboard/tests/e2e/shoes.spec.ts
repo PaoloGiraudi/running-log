@@ -62,6 +62,53 @@ test("resets the add shoe form from its defaults after save and reopen", async (
   await expect(sheet.getByLabel("Notes")).toHaveValue("");
 });
 
+test("uses the account shoe target for inherited pairs and per-shoe overrides", async ({
+  page,
+}) => {
+  await page.goto("/shoes");
+  const active = () => page.locator(".shoes").first();
+  const daily = () => active().locator("article").filter({ hasText: "Example Daily Trainer" });
+  const racer = () => active().locator("article").filter({ hasText: "Example Race Flat" });
+
+  await expect(daily().getByText("of 700 km")).toBeVisible();
+  await expect(racer().getByText("of 500 km")).toBeVisible();
+
+  // Change the account default: inherited pairs follow it, overrides do not.
+  await page.goto("/settings");
+  await page.getByLabel("Shoe target (km)").fill("650");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.waitForLoadState("networkidle");
+  await page.goto("/shoes");
+  await expect(daily().getByText("of 650 km")).toBeVisible();
+  await expect(racer().getByText("of 500 km")).toBeVisible();
+
+  // A per-shoe target overrides the default; clearing it inherits again.
+  const sheet = page.getByRole("dialog", { name: "Edit shoes" });
+  await expect(async () => {
+    await daily().getByRole("button", { name: "Edit" }).click();
+    await expect(sheet).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await sheet.getByLabel(/Target km/).fill("400");
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet).not.toBeVisible();
+  await expect(daily().getByText("of 400 km")).toBeVisible();
+
+  await expect(async () => {
+    await daily().getByRole("button", { name: "Edit" }).click();
+    await expect(sheet).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await sheet.getByLabel(/Target km/).fill("");
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet).not.toBeVisible();
+  await expect(daily().getByText("of 650 km")).toBeVisible();
+
+  // Restore the default for later tests.
+  await page.goto("/settings");
+  await page.getByLabel("Shoe target (km)").fill("700");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.waitForLoadState("networkidle");
+});
+
 test("double-clicking Save writes exactly one shoe", async ({ page }) => {
   await page.goto("/shoes");
   const sheet = await openAddShoeSheet(page);

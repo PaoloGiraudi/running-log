@@ -6,11 +6,11 @@ import { createShoe, MAX_SHOE_FIELD, updateShoe } from "#lib/server/shoe-mutatio
 import { isIsoDate, readFields } from "#lib/server/forms.js";
 import { localDate } from "#lib/tz.js";
 import type { ShoeCreate } from "#lib/types.js";
-
-const TARGET_KM = 700;
+import { MAX_SHOE_TARGET_KM, MIN_SHOE_TARGET_KM, parseShoeTargetKm } from "#lib/shoes.js";
 
 export const load: PageServerLoad = async ({ locals }) => {
   const tz = locals.settings.tz;
+  const defaultTargetKm = locals.settings.shoe_target_km;
   const [mileage, all] = await Promise.all([shoeMileage(locals.db), shoes(locals.db)]);
 
   const meta = new Map(all.map((s) => [s.id, s]));
@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     label: `${s.brand} ${s.model}${s.nickname ? ` (${s.nickname})` : ""}`,
     km: s.total_km,
     runs: s.runs,
-    targetKm: TARGET_KM,
+    targetKm: meta.get(s.id)?.target_km ?? defaultTargetKm,
     lastUsed: s.last_used ? localDate(s.last_used, tz) : "never",
     brand: meta.get(s.id)?.brand ?? s.brand,
     model: meta.get(s.id)?.model ?? s.model,
@@ -31,6 +31,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     purchased_on: meta.get(s.id)?.purchased_on ?? null,
     retired_on: s.retired_on,
     is_default: meta.get(s.id)?.is_default ?? 0,
+    target_km: meta.get(s.id)?.target_km ?? null,
     isDefault: meta.get(s.id)?.is_default === 1,
     notes: meta.get(s.id)?.notes ?? null,
   });
@@ -41,6 +42,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     formOptions: {
       maxField: MAX_SHOE_FIELD,
       mock: isMockMode(),
+      defaultTargetKm,
     },
   };
 };
@@ -63,6 +65,13 @@ function parseShoeForm(
   if (retired && !isIsoDate(retired)) {
     return { ok: false, error: "retired on must be a YYYY-MM-DD date" };
   }
+  const target = parseShoeTargetKm(field("target_km"));
+  if (target === undefined) {
+    return {
+      ok: false,
+      error: `target must be a whole number of km between ${MIN_SHOE_TARGET_KM} and ${MAX_SHOE_TARGET_KM}, or empty for the default`,
+    };
+  }
   return {
     ok: true,
     shoe: {
@@ -71,6 +80,7 @@ function parseShoeForm(
       nickname: field("nickname") || null,
       purchased_on: purchased || null,
       is_default: field("is_default") === "1" && !retired ? 1 : 0,
+      target_km: target,
       notes: field("notes") || null,
     },
   };
