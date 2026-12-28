@@ -26,7 +26,7 @@ The installer copies a standalone project (dashboard, FitoTrack ingest Worker,
 schema, setup scripts, Access Terraform), installs dependencies, and either
 runs it locally or provisions Cloudflare Access and deploys. See the generated
 project's `README.md` and `SETUP.md`. Generated projects are snapshots and do
-not support `./tracker update`; use the root curl installer for a Git-cloned
+not support `./tracker.sh update`; use the root curl installer for a Git-cloned
 installation that can follow releases.
 
 ## Development

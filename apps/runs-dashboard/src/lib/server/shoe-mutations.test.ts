@@ -74,15 +74,16 @@ function fixture() {
       purchased_on TEXT,
       retired_on TEXT,
       is_default INTEGER NOT NULL DEFAULT 0,
+      target_km INTEGER,
       notes TEXT,
       created_at TEXT NOT NULL
     );
     CREATE UNIQUE INDEX idx_shoes_default ON shoes(is_default) WHERE is_default = 1;
     INSERT INTO shoes
-      (id, brand, model, nickname, purchased_on, retired_on, is_default, notes, created_at)
+      (id, brand, model, nickname, purchased_on, retired_on, is_default, target_km, notes, created_at)
     VALUES
-      (1, 'Original', 'Default', NULL, '2026-01-01', NULL, 1, NULL, '2026-01-01T00:00:00Z'),
-      (2, 'Original', 'Other', NULL, '2026-02-01', NULL, 0, NULL, '2026-02-01T00:00:00Z');
+      (1, 'Original', 'Default', NULL, '2026-01-01', NULL, 1, NULL, NULL, '2026-01-01T00:00:00Z'),
+      (2, 'Original', 'Other', NULL, '2026-02-01', NULL, 0, 500, NULL, '2026-02-01T00:00:00Z');
   `);
   return { sqlite, db: asD1(sqlite) };
 }
@@ -95,6 +96,7 @@ function edit(overrides: Partial<ShoeEdit> = {}): ShoeEdit {
     purchased_on: "2026-03-01",
     retired_on: null,
     is_default: 0,
+    target_km: null,
     notes: "corrected",
     ...overrides,
   };
@@ -102,7 +104,7 @@ function edit(overrides: Partial<ShoeEdit> = {}): ShoeEdit {
 
 function rows(sqlite: DatabaseSync) {
   return sqlite
-    .prepare("SELECT id, brand, model, retired_on, is_default FROM shoes ORDER BY id")
+    .prepare("SELECT id, brand, model, retired_on, is_default, target_km FROM shoes ORDER BY id")
     .all();
 }
 
@@ -113,8 +115,22 @@ describe("updateShoe D1 mutations", () => {
     await expect(updateShoe(db, 2, edit())).resolves.toBe(true);
 
     expect(rows(sqlite)).toEqual([
-      { id: 1, brand: "Original", model: "Default", retired_on: null, is_default: 1 },
-      { id: 2, brand: "Updated", model: "Metadata", retired_on: null, is_default: 0 },
+      {
+        id: 1,
+        brand: "Original",
+        model: "Default",
+        retired_on: null,
+        is_default: 1,
+        target_km: null,
+      },
+      {
+        id: 2,
+        brand: "Updated",
+        model: "Metadata",
+        retired_on: null,
+        is_default: 0,
+        target_km: null,
+      },
     ]);
   });
 
@@ -124,8 +140,22 @@ describe("updateShoe D1 mutations", () => {
     await expect(updateShoe(db, 2, edit({ is_default: 1 }))).resolves.toBe(true);
 
     expect(rows(sqlite)).toEqual([
-      { id: 1, brand: "Original", model: "Default", retired_on: null, is_default: 0 },
-      { id: 2, brand: "Updated", model: "Metadata", retired_on: null, is_default: 1 },
+      {
+        id: 1,
+        brand: "Original",
+        model: "Default",
+        retired_on: null,
+        is_default: 0,
+        target_km: null,
+      },
+      {
+        id: 2,
+        brand: "Updated",
+        model: "Metadata",
+        retired_on: null,
+        is_default: 1,
+        target_km: null,
+      },
     ]);
   });
 
@@ -135,8 +165,22 @@ describe("updateShoe D1 mutations", () => {
     await expect(updateShoe(db, 1, edit())).resolves.toBe(true);
 
     expect(rows(sqlite)).toEqual([
-      { id: 1, brand: "Updated", model: "Metadata", retired_on: null, is_default: 0 },
-      { id: 2, brand: "Original", model: "Other", retired_on: null, is_default: 0 },
+      {
+        id: 1,
+        brand: "Updated",
+        model: "Metadata",
+        retired_on: null,
+        is_default: 0,
+        target_km: null,
+      },
+      {
+        id: 2,
+        brand: "Original",
+        model: "Other",
+        retired_on: null,
+        is_default: 0,
+        target_km: 500,
+      },
     ]);
   });
 
@@ -154,9 +198,27 @@ describe("updateShoe D1 mutations", () => {
         model: "Metadata",
         retired_on: "2026-12-18",
         is_default: 0,
+        target_km: null,
       },
-      { id: 2, brand: "Original", model: "Other", retired_on: null, is_default: 0 },
+      {
+        id: 2,
+        brand: "Original",
+        model: "Other",
+        retired_on: null,
+        is_default: 0,
+        target_km: 500,
+      },
     ]);
+  });
+
+  it("stores a per-shoe target and clears it back to the account default", async () => {
+    const { sqlite, db } = fixture();
+
+    await expect(updateShoe(db, 2, edit({ target_km: 450 }))).resolves.toBe(true);
+    expect(rows(sqlite).find((row) => row.id === 2)).toMatchObject({ target_km: 450 });
+
+    await expect(updateShoe(db, 2, edit({ target_km: null }))).resolves.toBe(true);
+    expect(rows(sqlite).find((row) => row.id === 2)).toMatchObject({ target_km: null });
   });
 
   it("does not unset the default when promoting a missing shoe", async () => {
@@ -165,8 +227,22 @@ describe("updateShoe D1 mutations", () => {
     await expect(updateShoe(db, 999, edit({ is_default: 1 }))).resolves.toBe(false);
 
     expect(rows(sqlite)).toEqual([
-      { id: 1, brand: "Original", model: "Default", retired_on: null, is_default: 1 },
-      { id: 2, brand: "Original", model: "Other", retired_on: null, is_default: 0 },
+      {
+        id: 1,
+        brand: "Original",
+        model: "Default",
+        retired_on: null,
+        is_default: 1,
+        target_km: null,
+      },
+      {
+        id: 2,
+        brand: "Original",
+        model: "Other",
+        retired_on: null,
+        is_default: 0,
+        target_km: 500,
+      },
     ]);
   });
 });

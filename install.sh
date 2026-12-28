@@ -6,7 +6,7 @@
 #   ./install.sh my-runs         # custom target directory
 #   ./install.sh --cloud         # provision Cloudflare/Access instead of local run
 #
-# A remote install clones the repository so ./tracker update can fast-forward
+# A remote install clones the repository so ./tracker.sh update can fast-forward
 # it later. Running it from a checkout configures that clone in place. No npm
 # publication.
 
@@ -87,8 +87,8 @@ if [ -e "$TARGET" ] && [ ! -d "$TARGET" ]; then
   exit 1
 fi
 if [ -d "$TARGET" ] && [ -n "$(ls -A "$TARGET")" ]; then
-  if [ -f "$TARGET/tracker" ]; then
-    echo "$TARGET is already installed. Run: cd $TARGET && ./tracker update" >&2
+  if [ -f "$TARGET/tracker.sh" ]; then
+    echo "$TARGET is already installed. Run: cd $TARGET && ./tracker.sh update" >&2
   else
     echo "$TARGET is not empty. Choose another directory; nothing was overwritten." >&2
   fi

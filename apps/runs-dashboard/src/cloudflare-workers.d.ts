@@ -8,6 +8,7 @@ declare module "cloudflare:workers" {
     ACCESS_TEAM_DOMAIN?: string;
     ACCESS_AUD?: string;
     MOCK_DATA?: string;
+    DEFAULT_SHOE_TARGET_KM?: string;
     [key: string]: unknown;
   };
 }

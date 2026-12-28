@@ -1,4 +1,5 @@
 import type { Handle } from "@sveltejs/kit/hooks";
+import { env } from "cloudflare:workers";
 import { authenticateRequest } from "#lib/server/access.js";
 import { requireDb } from "#lib/server/db.js";
 import { syncPendingRunPbs } from "#lib/server/pb-sync.js";
@@ -16,10 +17,15 @@ export const handle: Handle = async ({ event, resolve }) => {
   event.locals.db = requireDb();
   event.locals.user = await authenticateRequest(event.request);
 
-  // Seed the timezone from Cloudflare's geolocation on first sight; the row
-  // (and any later /settings choice) wins afterwards.
+  // Seed the timezone and shoe target from deployment defaults on first sight;
+  // the row (and any later /settings choice) wins afterwards.
   const cf = (event.request as Request & { cf?: { timezone?: string } }).cf;
-  event.locals.settings = await getSettings(event.locals.db, event.locals.user.email, cf?.timezone);
+  event.locals.settings = await getSettings(
+    event.locals.db,
+    event.locals.user.email,
+    cf?.timezone,
+    env.DEFAULT_SHOE_TARGET_KM,
+  );
 
   // Pick up newly ingested/edited runs before any page load queries PBs.
   if (event.request.method === "GET") {

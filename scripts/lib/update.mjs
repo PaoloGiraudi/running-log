@@ -166,7 +166,7 @@ export function isGeneratedScaffold(root) {
 export function ensureStandaloneInstall(root) {
   if (isGeneratedScaffold(root)) {
     throw new Error(
-      "This generated scaffold is a standalone snapshot, so ./tracker update is not supported. " +
+      "This generated scaffold is a standalone snapshot, so ./tracker.sh update is not supported. " +
         "For an updateable installation, use the curl installer from " +
         "https://github.com/PaoloGiraudi/running-log#quick-start. Nothing was fetched or changed.",
     );
@@ -453,7 +453,7 @@ export function cachedUpdateNotice(root) {
   if (compareVersions(installedVersion, cache.latestVersion) >= 0) return "";
   return (
     `Running Log ${cache.latestVersion} is available (installed ${cache.currentVersion}).\n` +
-    "Run ./tracker update to review and install it."
+    "Run ./tracker.sh update to review and install it."
   );
 }
 

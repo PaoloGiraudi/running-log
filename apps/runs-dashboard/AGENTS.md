@@ -18,10 +18,11 @@ deletes runs.
   manual/treadmill runs), run detail
   (Leaflet map, per-km splits or interval panel - see below - parsed on
   demand from `runs.gpx`, plus the run editor), stats (weekly/monthly mileage,
-  cumulative km, pace trend, yearly totals), shoes (mileage vs 700 km
-  target, add/edit a pair), PBs (current + full history, record/correct an
+  cumulative km, pace trend, yearly totals), shoes (mileage vs the account's
+  default km target with per-pair overrides, add/edit a pair), PBs (current +
+  full history, record/correct an
   entry; standard-distance efforts are detected automatically from GPS tracks
-  and entered splits), settings (name + timezone).
+  and entered splits), settings (name, timezone and default shoe target).
 - **Log run** (`LogRunSheet.svelte` + the runs page `?/log` action): distance,
   duration and shoe are the whole form; date and start time default to _now_
   in the owner's timezone (native date/time inputs) and sit with tags, notes,
@@ -130,14 +131,17 @@ deletes runs.
     moving-time fastest windows from GPX or entered splits, skips interval
     sessions and impossible efforts, and writes `source='auto'` rows keyed to
     the run; editing an auto row promotes it to manual), and `settings`
-    (name/timezone). PB history tables show at most three rows per distance,
+    (name/timezone/shoe target). PB history tables show at most three rows per distance,
     always including the current record. `shoes.is_default` is the
     one pair assigned to new ingest runs (checkbox on the Shoes page; the
     partial unique index enforces at most one). The app never deletes runs
     and never deletes shoes or manual PBs. In mock mode every write path works in
     memory and resets when the dev server restarts.
 - The `settings` row is auto-created on first request per Access email. Its
-  timezone seeds from `request.cf.timezone` and is editable at `/settings`.
+  timezone seeds from `request.cf.timezone`, its `shoe_target_km` seeds from the
+  `DEFAULT_SHOE_TARGET_KM` Worker var (700 when unset), and both are editable at
+  `/settings`. A shoe's `target_km` is nullable: NULL inherits the account
+  default, otherwise it overrides it for that pair.
 
 ### Authentication (Cloudflare Access)
 

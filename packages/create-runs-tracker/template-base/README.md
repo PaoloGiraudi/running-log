@@ -35,7 +35,8 @@ The wizard asks for:
 
 1. the hostname the app will use (a domain in your Cloudflare account),
 2. the email addresses allowed to sign in,
-3. your timezone.
+3. your timezone,
+4. the default shoe mileage target (700 km unless you change it).
 
 Pick a default shoe later with the checkbox on the Shoes page. It then prints
 the full plan and, after you confirm, creates the D1 database,
@@ -49,7 +50,8 @@ Non-interactive Cloudflare setup:
 ```sh
 export CLOUDFLARE_API_TOKEN=...       # Access: Apps and Policies Edit
 pnpm run create -- --yes \
-  --domain runs.example.com --emails you@example.com --tz UTC
+  --domain runs.example.com --emails you@example.com --tz UTC \
+  --shoe-target-km 700
 ```
 
 ## Prerequisites
@@ -71,9 +73,9 @@ That is why the dashboard asks for a hostname you own.
 ## After setup
 
 ```sh
-./tracker dev       # local dashboard (local D1)
-./tracker setup --local-only
-./tracker deploy    # explicit deploy of both Workers
+./tracker.sh dev       # local dashboard (local D1)
+./tracker.sh setup --local-only
+./tracker.sh deploy    # explicit deploy of both Workers
 pnpm run check      # svelte-check
 pnpm run test       # unit + browser tests
 pnpm exec playwright install chromium   # once, for the browser tests
@@ -84,7 +86,7 @@ pnpm exec playwright install chromium   # once, for the browser tests
 This folder is a generated scaffold: a standalone snapshot, not a clone of the
 upstream release history. Its optional Git repository is for your own commits;
 `git init` does not add an `origin` remote or make release updates available.
-Accordingly, `./tracker update` and `./tracker update --check` stop with an
+Accordingly, `./tracker.sh update` and `./tracker.sh update --check` stop with an
 explanation before fetching or changing anything, and background update checks
 are disabled.
 

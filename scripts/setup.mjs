@@ -69,13 +69,23 @@ const team = value("--team", "");
 const accountIdFlag = value("--account", "");
 // Per-deployment ingest config, written into apps/fitotrack-ingest/wrangler.toml.
 const tz = value("--tz", "");
+// Default shoe replacement target (km), written into the dashboard config.
+const shoeTargetKm = value("--shoe-target-km", "");
+
+if (
+  shoeTargetKm &&
+  (!/^\d+$/.test(shoeTargetKm) || Number(shoeTargetKm) < 50 || Number(shoeTargetKm) > 5000)
+) {
+  console.error(yellow("Invalid --shoe-target-km. Use a whole number of km between 50 and 5000."));
+  process.exit(1);
+}
 
 if (has("--help") || has("-h")) {
   console.log(`usage: pnpm run setup [--name runs] [--local-only] [--dry-run] [--force]
                         [--access-team <team>.cloudflareaccess.com] [--access-aud <AUD>]
                         [--domain runs.example.com] [--emails you@example.com[,more...]]
                         [--team <zero-trust-team>] [--account <account-id>]
-                        [--tz UTC]
+                        [--tz UTC] [--shoe-target-km 700]
 
   --dry-run prints the complete plan without writing files, creating D1,
           migrating, running Terraform, or deploying anything.
@@ -88,7 +98,9 @@ if (has("--help") || has("-h")) {
   --access-team/--access-aud wire pre-existing Access values instead.
   --tz patches the ingest Worker's DISPLAY_TZ var in the rendered
           apps/fitotrack-ingest/wrangler.toml (for generated run titles).
-          Omitted flags leave the file alone.`);
+  --shoe-target-km patches the dashboard's DEFAULT_SHOE_TARGET_KM var, the
+          initial default replacement mileage for shoes (each pair can still
+          override it on the Shoes page). Omitted flags leave files alone.`);
   process.exit(0);
 }
 
@@ -101,6 +113,7 @@ if (dryRun) {
     team,
     account: accountIdFlag,
     timezone: tz,
+    shoeTargetKm,
     dbName,
     force,
     planOnly: true,
@@ -344,6 +357,13 @@ if (domain) {
 // flags out never touches the file (setup is idempotent, not destructive).
 const ingestConfig = path.join(INGEST, "wrangler.toml");
 if (tz) patch(ingestConfig, /DISPLAY_TZ\s*=\s*"[^"]*"/, `DISPLAY_TZ = "${tz}"`);
+if (shoeTargetKm) {
+  patch(
+    dashboardConfig,
+    /"DEFAULT_SHOE_TARGET_KM":\s*"[^"]*"/,
+    `"DEFAULT_SHOE_TARGET_KM": "${shoeTargetKm}"`,
+  );
+}
 
 if (resolvedAccessTeam) {
   patch(

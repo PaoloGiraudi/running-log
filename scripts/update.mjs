@@ -106,7 +106,7 @@ export async function main(args = process.argv.slice(2), { root = ROOT } = {}) {
         console.log(
           `Running Log ${info.latestVersion} is available (installed ${info.currentVersion}).`,
         );
-        console.log("Run ./tracker update to review and install it.");
+        console.log("Run ./tracker.sh update to review and install it.");
       } else if (info.newerThanRemote) {
         console.log(
           `Installed version ${info.currentVersion} is newer than ${info.remoteRef} (${info.latestVersion}).`,

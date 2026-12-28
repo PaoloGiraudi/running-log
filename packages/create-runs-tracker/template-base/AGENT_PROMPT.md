@@ -23,8 +23,8 @@ First ask: **local run, or deploy to Cloudflare?**
   and `Access: Organizations, Identity Providers, and Groups` Edit.
 
 Ask for the target directory (default `running-log`). Only if they chose
-Cloudflare, also ask for the hostname, emails and timezone. The default shoe is
-chosen later on the Shoes page.
+Cloudflare, also ask for the hostname, emails, timezone and default shoe mileage
+target (suggest 700). The default shoe is chosen later on the Shoes page.
 
 Confirm Node 22+ and pnpm 11+ (`corepack enable`). If any Cloudflare
 prerequisite is missing, stop and give the human the exact one-line fix; do not
@@ -84,6 +84,8 @@ pnpm run create -- --yes \
   --domain <hostname> \
   --emails <comma-separated emails> \
   --tz <IANA zone> \
+  --shoe-target-km 700 \
+  --shoe-target-km 700 \
   --dry-run
 ```
 
@@ -99,7 +101,8 @@ provision without publishing:
 pnpm run create -- --yes --no-deploy \
   --domain <hostname> \
   --emails <comma-separated emails> \
-  --tz <IANA zone>
+  --tz <IANA zone> \
+  --shoe-target-km 700
 ```
 
 Terraform prints its own plan and waits for `yes`: run that step in a terminal
@@ -139,9 +142,9 @@ later.
 For a local run, print:
 
 - the local URL (`http://localhost:5173`) and that it uses a local D1 database;
-- how to restart it (`cd <target-dir> && ./tracker dev`);
-- that `./tracker create` moves it to Cloudflare later;
-- that this generated scaffold does not support `./tracker update`; the
+- how to restart it (`cd <target-dir> && ./tracker.sh dev`);
+- that `./tracker.sh create` moves it to Cloudflare later;
+- that this generated scaffold does not support `./tracker.sh update`; the
   Git-cloning installer in the main Running Log repository is the updateable
   installation option. Do not print any credentials.
 
@@ -160,9 +163,9 @@ For a Cloudflare run, print:
 
 - Never commit or paste `.dev.vars`, `.env`, `.runs-tracker/`,
   `infra/terraform.tfvars`, Terraform state, or the `ENDPOINT_TOKEN`.
-- Do not suggest `./tracker update` for a generated scaffold; it is intentionally
+- Do not suggest `./tracker.sh update` for a generated scaffold; it is intentionally
   unsupported. In a Git-cloned installation, never run
-  `./tracker update --deploy` without a separate explicit yes from the human.
+  `./tracker.sh update --deploy` without a separate explicit yes from the human.
   Never auto-stash, reset, or force-push to make an update fit.
 - Treat `--dry-run` as strictly read-only: it must make no local writes and no
   cloud changes. Never skip the human approval step before real provisioning.

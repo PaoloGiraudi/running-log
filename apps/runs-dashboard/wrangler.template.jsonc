@@ -23,6 +23,8 @@
     "ACCESS_TEAM_DOMAIN": "",
     // Application Audience (AUD) tag of the Access application.
     "ACCESS_AUD": "",
+    // Default shoe replacement mileage target (km); per-shoe overrides live in D1.
+    "DEFAULT_SHOE_TARGET_KM": "700",
   },
   "d1_databases": [
     {

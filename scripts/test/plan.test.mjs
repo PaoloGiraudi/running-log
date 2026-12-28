@@ -31,7 +31,7 @@ function writeTemplateFixture(root) {
     paths.dashboardTemplate,
     `{
   "routes": [{ "pattern": "runs.example.com", "custom_domain": true }],
-  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "" },
+  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "DEFAULT_SHOE_TARGET_KM": "700" },
   "d1_databases": [{ "database_name": "runs", "database_id": "" }]
 }
 `,
@@ -91,6 +91,7 @@ void test("local dry-run plan lists every local action and writes nothing", asyn
   const rendered = renderPlan(plan);
   assert.match(rendered, /Plan \(dry run\) - no changes/);
   assert.match(rendered, /url\s+runs\.example\.com/);
+  assert.match(rendered, /shoe target\s+700 km/);
   assert.match(rendered, /local D1 "runs": create or reuse/);
   assert.match(rendered, /skipped \(--local-only\)/);
   assert.match(rendered, /No changes made\./);

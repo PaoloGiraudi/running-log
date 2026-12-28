@@ -57,9 +57,11 @@ The direct way, no prompts:
 
 ```sh
 pnpm run setup --dry-run \
-  --domain runs.example.com --emails you@example.com [--tz UTC]
+  --domain runs.example.com --emails you@example.com [--tz UTC] \
+  [--shoe-target-km 700]
 CLOUDFLARE_API_TOKEN=... pnpm run setup \
-  --domain runs.example.com --emails you@example.com [--tz UTC]
+  --domain runs.example.com --emails you@example.com [--tz UTC] \
+  [--shoe-target-km 700]
 ```
 
 The first command only prints the plan; the second applies it after you have
@@ -67,8 +69,10 @@ reviewed it.
 
 `--domain` is the hostname the dashboard will be served on (a hostname in a zone
 on your account; the deploy step creates the DNS record and certificate).
-`--emails` is the whole Access allow list. The command is idempotent and does,
-in order:
+`--emails` is the whole Access allow list. `--tz` / `--shoe-target-km` set the
+ingest display timezone and the dashboard's initial default shoe target (each
+pair can still override the target on the Shoes page). The command is idempotent
+and does, in order:
 
 1. finds or creates the `runs` D1 database and writes its id into both Worker
    configs;
@@ -117,7 +121,9 @@ Local dev bypasses Access with a fixed `dev@localhost` identity (see
 (gitignored) with empty overrides.
 
 The first page load creates your `settings` row; its timezone seeds from
-Cloudflare geolocation in production and is editable at `/settings`.
+Cloudflare geolocation in production, its shoe target seeds from the
+deployment's `DEFAULT_SHOE_TARGET_KM` var (700 by default), and both are
+editable at `/settings`.
 
 Add `MOCK_DATA=1` to that `.dev.vars` to serve deterministic mock runs for UI
 work; otherwise the local D1 database is used (initially empty). In mock mode
@@ -186,12 +192,12 @@ tracked `wrangler.template.*` files and keeps deployment choices in
 touching your database, domain, Access settings, or secrets.
 
 ```sh
-./tracker update --check
-./tracker update
-./tracker update --deploy
+./tracker.sh update --check
+./tracker.sh update
+./tracker.sh update --deploy
 ```
 
-`./tracker update` stops if tracked files have local changes or if local
+`./tracker.sh update` stops if tracked files have local changes or if local
 commits would prevent a fast-forward. It never stashes, resets, or overwrites
 work. Without `--deploy` it only updates local code and local migrations;
 deployed Workers and remote D1 are untouched. With `--deploy`, review the

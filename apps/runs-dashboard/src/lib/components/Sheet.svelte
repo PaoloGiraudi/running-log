@@ -53,7 +53,9 @@
 			clearTimeout(closeTimer);
 			closeTimer = setTimeout(() => {
 				closeTimer = undefined;
-				onclose?.();
+				// A quick reopen clears the timer; keep this guard for a late
+				// close callback so it can never reset a form that is open again.
+				if (!open) onclose?.();
 			}, 320);
 		}
 	}

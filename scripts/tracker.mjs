@@ -16,11 +16,11 @@ const help = `
 ${bold("Running Log")}
 
 Usage:
-  ./tracker <command> [options]
+  ./tracker.sh <command> [options]
 
 Commands:
   create           Run the interactive Cloudflare setup wizard.
-  setup            Run setup directly; for example: ./tracker setup --local-only
+  setup            Run setup directly; for example: ./tracker.sh setup --local-only
   dev              Start the local dashboard.
   deploy           Deploy ingest and dashboard (an explicit deployment action).
   update           Fast-forward local code; add --deploy to update Workers too.

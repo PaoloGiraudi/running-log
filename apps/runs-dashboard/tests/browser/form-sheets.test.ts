@@ -5,7 +5,7 @@ import EditRunSheet from "#lib/components/EditRunSheet.svelte";
 import PbSheet from "#lib/components/PbSheet.svelte";
 import ShoeSheet from "#lib/components/ShoeSheet.svelte";
 
-const formOptions = { maxField: 120, mock: false };
+const formOptions = { maxField: 120, mock: false, defaultTargetKm: 700 };
 
 const editOptions = {
   shoes: [{ id: 1, label: "Example Daily Trainer", retired: false }],
@@ -52,6 +52,7 @@ test("ShoeSheet restores the current shoe after cancel and reopen", async () => 
       purchased_on: "2025-01-06",
       retired_on: null,
       is_default: 1,
+      target_km: null,
       notes: "original notes",
     },
     formOptions,

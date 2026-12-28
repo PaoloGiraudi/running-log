@@ -2,6 +2,7 @@ import type { D1Database } from "./d1.js";
 import { execute, queryFirst } from "./db.js";
 import { isMockMode } from "./mode.js";
 import { isValidTimeZone } from "#lib/tz.js";
+import { resolveShoeTargetKm } from "#lib/shoes.js";
 
 // Presentation preferences the Access JWT cannot provide. One row per verified
 // email, created on first request. The timezone seeds from Cloudflare's
@@ -11,6 +12,7 @@ export interface Settings {
   email: string;
   name: string;
   tz: string;
+  shoe_target_km: number;
 }
 
 export const DEFAULT_TZ = "UTC";
@@ -26,6 +28,7 @@ function mapSettings(row: Record<string, unknown>): Settings {
     email: String(row.email),
     name: String(row.name),
     tz: String(row.tz),
+    shoe_target_km: resolveShoeTargetKm(row.shoe_target_km),
   };
 }
 
@@ -35,29 +38,40 @@ function mapSettings(row: Record<string, unknown>): Settings {
 // the lifetime matches the rest of the fixtures (the dev-server process).
 const mockRows = new Map<string, Settings>();
 
-function mockSettings(email: string, suggestedTz?: string): Settings {
+function mockSettings(
+  email: string,
+  suggestedTz?: string,
+  suggestedShoeTargetKm?: unknown,
+): Settings {
   const existing = mockRows.get(email);
   if (existing) return existing;
   const tz = suggestedTz && isValidTimeZone(suggestedTz) ? suggestedTz : DEFAULT_TZ;
-  const row = { email, name: defaultName(email), tz };
+  const row = {
+    email,
+    name: defaultName(email),
+    tz,
+    shoe_target_km: resolveShoeTargetKm(suggestedShoeTargetKm),
+  };
   mockRows.set(email, row);
   return row;
 }
 
-const SELECT = "SELECT email, name, tz FROM settings WHERE email = ?";
+const SELECT = "SELECT email, name, tz, shoe_target_km FROM settings WHERE email = ?";
 
 /**
  * Read the account's settings, creating the row on first sight.
  *
- * `suggestedTz` (from `request.cf.timezone`) only applies to the initial row;
- * an explicit choice on /settings always wins.
+ * `suggestedTz` (from `request.cf.timezone`) and `suggestedShoeTargetKm`
+ * (from the deployment's DEFAULT_SHOE_TARGET_KM var) only apply to the initial
+ * row; an explicit choice on /settings always wins.
  */
 export async function getSettings(
   db: D1Database,
   email: string,
   suggestedTz?: string,
+  suggestedShoeTargetKm?: unknown,
 ): Promise<Settings> {
-  if (isMockMode()) return mockSettings(email, suggestedTz);
+  if (isMockMode()) return mockSettings(email, suggestedTz, suggestedShoeTargetKm);
 
   const existing = await queryFirst<Record<string, unknown>>(db, SELECT, email);
   if (existing) return mapSettings(existing);
@@ -65,15 +79,17 @@ export async function getSettings(
   // Only accept a real IANA zone: a bad value would throw later in
   // Intl.DateTimeFormat during calendar bucketing.
   const tz = suggestedTz && isValidTimeZone(suggestedTz) ? suggestedTz : DEFAULT_TZ;
+  const shoeTargetKm = resolveShoeTargetKm(suggestedShoeTargetKm);
 
   const now = new Date().toISOString();
   await execute(
     db,
-    `INSERT OR IGNORE INTO settings (email, name, tz, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?)`,
+    `INSERT OR IGNORE INTO settings (email, name, tz, shoe_target_km, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
     email,
     defaultName(email),
     tz,
+    shoeTargetKm,
     now,
     now,
   );
@@ -87,18 +103,24 @@ export async function getSettings(
 export async function updateSettings(
   db: D1Database,
   email: string,
-  input: { name: string; tz: string },
+  input: { name: string; tz: string; shoe_target_km: number },
 ): Promise<void> {
   if (isMockMode()) {
-    mockRows.set(email, { email, name: input.name, tz: input.tz });
+    mockRows.set(email, {
+      email,
+      name: input.name,
+      tz: input.tz,
+      shoe_target_km: input.shoe_target_km,
+    });
     return;
   }
 
   await execute(
     db,
-    "UPDATE settings SET name = ?, tz = ?, updated_at = ? WHERE email = ?",
+    "UPDATE settings SET name = ?, tz = ?, shoe_target_km = ?, updated_at = ? WHERE email = ?",
     input.name,
     input.tz,
+    input.shoe_target_km,
     new Date().toISOString(),
     email,
   );

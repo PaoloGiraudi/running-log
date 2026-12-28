@@ -11,7 +11,7 @@ itself in `apps/<name>/AGENTS.md`.
 README.md              quick start and overview
 SETUP.md               local dev, deploy, Cloudflare Access, FitoTrack, updates
 install.sh             one-command local/Cloudflare installer
-tracker                local command dispatcher (create, setup, dev, deploy, update)
+tracker.sh             local command dispatcher (create, setup, dev, deploy, update)
 VERSION                release version read by the updater
 opencode.json          OpenCode project config (Svelte MCP + plugin)
 package.json           workspace root (Vite+ via catalog)
@@ -158,7 +158,8 @@ generic brand size). Uniqueness is enforced by `idx_sizes_unique` on
 Running-shoe rotation. One row per pair owned; many runs reference one shoe.
 Created and edited on the dashboard's `/shoes` page; the ingest Worker only
 references a `shoe_id` at insert time. Columns: `id`, `brand`, `model`,
-`nickname`, `purchased_on`, `retired_on` (NULL = still in use), `notes`,
+`nickname`, `purchased_on`, `retired_on` (NULL = still in use), `is_default`,
+`target_km` (NULL = use the account's `settings.shoe_target_km`), `notes`,
 `created_at`.
 
 ### `runs`
@@ -203,7 +204,9 @@ one refresh.
 
 Dashboard presentation preferences, one row per Cloudflare Access email,
 created on first request. Columns: `id`, `email` (unique), `name`, `tz`,
-`created_at`, `updated_at`. Holds no credentials.
+`shoe_target_km` (default 700, seeded from the deployment's
+`DEFAULT_SHOE_TARGET_KM` var), `created_at`, `updated_at`. Holds no
+credentials.
 
 ### Views
 
