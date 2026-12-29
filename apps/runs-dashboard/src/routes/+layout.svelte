@@ -50,11 +50,12 @@
 	}
 
 	// Older service workers cached pages, so a cached dashboard could still
-	// render after logout. Keep dropping all caches and registrations to remove
-	// private responses left by those versions before submitting the logout form.
-	async function clearLocalSession(event: SubmitEvent) {
-		event.preventDefault();
-		const form = event.currentTarget as HTMLFormElement;
+	// render after logout. Drop all caches and registrations to remove private
+	// responses left by those versions before leaving. Navigate directly instead
+	// of submitting a form because CSP `form-action 'self'` blocks form
+	// submissions whose redirect lands on the cross-origin Cloudflare Access
+	// logout endpoint.
+	async function clearLocalSession() {
 		try {
 			if ("caches" in window) {
 				const keys = await caches.keys();
@@ -67,7 +68,7 @@
 		} catch {
 			// Logging out must not depend on storage being available.
 		} finally {
-			form.submit();
+			window.location.assign(data.logoutUrl ?? "/");
 		}
 	}
 
@@ -133,9 +134,7 @@
 			<a {href} class:active={isActive(href)}>{label}</a>
 		{/each}
 		<a href="/settings" class:active={isActive("/settings")}>Settings</a>
-		<form method="POST" action="/logout" onsubmit={clearLocalSession}>
-			<Button.Root type="submit" class="logout">Logout</Button.Root>
-		</form>
+		<Button.Root type="button" class="logout" onclick={clearLocalSession}>Logout</Button.Root>
 	</nav>
 </header>
 
@@ -224,10 +223,6 @@
 		background: none;
 		font-size: var(--fs-sm);
 		color: var(--fg-faint);
-	}
-
-	form {
-		margin: 0;
 	}
 
 	@media (max-width: 560px) {
