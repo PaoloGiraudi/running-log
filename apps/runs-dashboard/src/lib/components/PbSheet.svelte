@@ -35,7 +35,7 @@
 		mode,
 		pb = null,
 		formOptions,
-		error
+		error,
 	}: {
 		/** 'add' records a new PB, 'edit' corrects `pb`. */
 		mode: 'add' | 'edit';
@@ -51,13 +51,14 @@
 
 	// The select starts on the distance most often recorded and fills the free
 	// inputs; picking "Custom..." clears them for hand entry.
-	const preset = STANDARD_PB_DISTANCES.find((d) => d.distance_m === 5000) ?? STANDARD_PB_DISTANCES[0];
+	const preset =
+		STANDARD_PB_DISTANCES.find((d) => d.distance_m === 5000) ?? STANDARD_PB_DISTANCES[0];
 	const defaultDistance = $derived(pb ? pb.distance_m : preset.distance_m);
 	const defaultLabel = $derived(pb?.label ?? preset.label);
 
 	const presetItems = [
 		...STANDARD_PB_DISTANCES.map((d) => ({ id: String(d.distance_m), label: d.label })),
-		{ id: 'custom', label: 'Custom...' }
+		{ id: 'custom', label: 'Custom...' },
 	];
 
 	let presetValue = $state('');
@@ -130,7 +131,9 @@
 			}}
 		>
 			{#if formOptions.mock}
-				<p class="mock-note">Mock data: edits live in memory and reset when the dev server restarts</p>
+				<p class="mock-note">
+					Mock data: edits live in memory and reset when the dev server restarts
+				</p>
 			{/if}
 
 			{#if error}
@@ -208,7 +211,13 @@
 
 				<div class="field">
 					<label for="{uid}-achieved">Achieved on</label>
-					<Input id="{uid}-achieved" name="achieved_on" type="date" required bind:value={achievedOn} />
+					<Input
+						id="{uid}-achieved"
+						name="achieved_on"
+						type="date"
+						required
+						bind:value={achievedOn}
+					/>
 				</div>
 			</div>
 

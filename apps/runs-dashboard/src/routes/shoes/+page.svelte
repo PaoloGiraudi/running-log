@@ -8,18 +8,14 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	const meta = $derived(
-		`${data.active.length} active${data.retired.length ? ` · ${data.retired.length} retired` : ''}`
+		`${data.active.length} active${data.retired.length ? ` · ${data.retired.length} retired` : ''}`,
 	);
 </script>
 
 <Page>
 	<div class="head-row">
 		<PageHeader title="Shoes" {meta} />
-		<ShoeSheet
-			mode="add"
-			formOptions={data.formOptions}
-			error={form?.error}
-		/>
+		<ShoeSheet mode="add" formOptions={data.formOptions} error={form?.error} />
 	</div>
 
 	<section class="section">
@@ -38,12 +34,7 @@
 						notes={s.notes}
 					>
 						{#snippet actions()}
-							<ShoeSheet
-								mode="edit"
-								shoe={s}
-								formOptions={data.formOptions}
-								error={form?.error}
-							/>
+							<ShoeSheet mode="edit" shoe={s} formOptions={data.formOptions} error={form?.error} />
 						{/snippet}
 					</MileageBar>
 				{/each}
@@ -71,12 +62,7 @@
 						notes={s.notes}
 					>
 						{#snippet actions()}
-							<ShoeSheet
-								mode="edit"
-								shoe={s}
-								formOptions={data.formOptions}
-								error={form?.error}
-							/>
+							<ShoeSheet mode="edit" shoe={s} formOptions={data.formOptions} error={form?.error} />
 						{/snippet}
 					</MileageBar>
 				{/each}

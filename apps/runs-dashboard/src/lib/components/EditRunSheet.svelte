@@ -35,7 +35,7 @@
 	let {
 		run,
 		edit,
-		error
+		error,
 	}: {
 		run: RunEdit;
 		edit: EditOptions;
@@ -63,8 +63,8 @@
 		{ id: '', label: 'No shoes' },
 		...edit.shoes.map((option) => ({
 			id: String(option.id),
-			label: `${option.label}${option.retired ? ' (retired)' : ''}`
-		}))
+			label: `${option.label}${option.retired ? ' (retired)' : ''}`,
+		})),
 	]);
 
 	function reset() {
@@ -125,7 +125,9 @@
 			}}
 		>
 			{#if edit.mock}
-				<p class="mock-note">Mock data: edits live in memory and reset when the dev server restarts</p>
+				<p class="mock-note">
+					Mock data: edits live in memory and reset when the dev server restarts
+				</p>
 			{/if}
 
 			{#if error}

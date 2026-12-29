@@ -6,7 +6,7 @@
 		label,
 		disabled = false,
 		onclick,
-		children
+		children,
 	}: {
 		label: string;
 		disabled?: boolean;

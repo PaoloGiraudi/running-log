@@ -14,7 +14,7 @@
 		compact = false,
 		onopen,
 		onclose,
-		children: content
+		children: content,
 	}: {
 		trigger: string;
 		title: string;

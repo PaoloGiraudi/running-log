@@ -30,7 +30,7 @@
 		mode,
 		shoe = null,
 		formOptions,
-		error
+		error,
 	}: {
 		/** 'add' joins a new pair to the rotation, 'edit' corrects `shoe`. */
 		mode: 'add' | 'edit';
@@ -103,7 +103,9 @@
 			}}
 		>
 			{#if formOptions.mock}
-				<p class="mock-note">Mock data: edits live in memory and reset when the dev server restarts</p>
+				<p class="mock-note">
+					Mock data: edits live in memory and reset when the dev server restarts
+				</p>
 			{/if}
 
 			{#if error}
@@ -156,7 +158,9 @@
 				</div>
 
 				<div class="field">
-					<label for="{uid}-target">Target km (empty = default {formOptions.defaultTargetKm})</label>
+					<label for="{uid}-target">
+						Target km (empty = default {formOptions.defaultTargetKm})
+					</label>
 					<Input
 						id="{uid}-target"
 						name="target_km"
@@ -180,7 +184,9 @@
 			{#if !isEdit || !retiredOn}
 				<div class="field">
 					<Checkbox.Root class="check" name="is_default" value="1" bind:checked={isDefault}>
-						<Checkbox.Indicator class="check-box" aria-hidden="true" forceMount>✓</Checkbox.Indicator>
+						<Checkbox.Indicator class="check-box" aria-hidden="true" forceMount>
+							✓
+						</Checkbox.Indicator>
 						<span>Default shoe for new runs</span>
 					</Checkbox.Root>
 				</div>

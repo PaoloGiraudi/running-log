@@ -4,7 +4,16 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: {},
+  fmt: {
+    // `vp check` reads only the root config; keep the dashboard's existing
+    // Svelte formatting (SvelteKit style).
+    overrides: [
+      {
+        files: ["apps/runs-dashboard/**/*.svelte"],
+        options: { useTabs: true, singleQuote: true, printWidth: 100 },
+      },
+    ],
+  },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },

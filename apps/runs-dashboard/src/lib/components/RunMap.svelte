@@ -35,8 +35,7 @@
 	.map.empty {
 		background:
 			radial-gradient(80% 80% at 20% 10%, var(--accent-wash) 0%, transparent 60%),
-			radial-gradient(70% 70% at 90% 100%, var(--tag-bg) 0%, transparent 60%),
-			var(--surface);
+			radial-gradient(70% 70% at 90% 100%, var(--tag-bg) 0%, transparent 60%), var(--surface);
 	}
 
 	.empty-state {

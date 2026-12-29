@@ -4,7 +4,7 @@
 
 	let {
 		runs,
-		variant = 'full'
+		variant = 'full',
 	}: {
 		runs: RunView[];
 		variant?: 'full' | 'compact';

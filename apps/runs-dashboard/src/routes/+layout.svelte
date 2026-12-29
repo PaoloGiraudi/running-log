@@ -1,12 +1,12 @@
 <script lang="ts">
-	import "#lib/styles/tokens.css";
-	import "#lib/styles/app.css";
-	import { page } from "$app/state";
-	import { onNavigate, refreshAll } from "$app/navigation";
-	import { Button } from "@human-kit/ui/button";
-	import { todayLocal } from "#lib/tz.js";
-	import type { Snippet } from "svelte";
-	import type { LayoutData } from "./$types";
+	import '#lib/styles/tokens.css';
+	import '#lib/styles/app.css';
+	import { page } from '$app/state';
+	import { onNavigate, refreshAll } from '$app/navigation';
+	import { Button } from '@human-kit/ui/button';
+	import { todayLocal } from '#lib/tz.js';
+	import type { Snippet } from 'svelte';
+	import type { LayoutData } from './$types';
 
 	let { children, data }: { children: Snippet; data: LayoutData } = $props();
 
@@ -24,7 +24,7 @@
 
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		// A navigation that lands under an open drawer (browser back, a link
 		// still reachable behind it) must not replay the page fade.
 		if (document.querySelector('[data-drawer-content]')) return;
@@ -38,15 +38,15 @@
 	});
 
 	const links: [string, string][] = [
-		["/", "Overview"],
-		["/runs", "Runs"],
-		["/shoes", "Shoes"],
-		["/pbs", "PBs"],
+		['/', 'Overview'],
+		['/runs', 'Runs'],
+		['/shoes', 'Shoes'],
+		['/pbs', 'PBs'],
 	];
 
 	function isActive(href: string): boolean {
 		const p = page.url.pathname;
-		return href === "/" ? p === "/" : p.startsWith(href);
+		return href === '/' ? p === '/' : p.startsWith(href);
 	}
 
 	// Older service workers cached pages, so a cached dashboard could still
@@ -57,18 +57,18 @@
 	// logout endpoint.
 	async function clearLocalSession() {
 		try {
-			if ("caches" in window) {
+			if ('caches' in window) {
 				const keys = await caches.keys();
 				await Promise.all(keys.map((key) => caches.delete(key)));
 			}
-			if ("serviceWorker" in navigator) {
+			if ('serviceWorker' in navigator) {
 				const registrations = await navigator.serviceWorker.getRegistrations();
 				await Promise.all(registrations.map((registration) => registration.unregister()));
 			}
 		} catch {
 			// Logging out must not depend on storage being available.
 		} finally {
-			window.location.assign(data.logoutUrl ?? "/");
+			window.location.assign(data.logoutUrl ?? '/');
 		}
 	}
 
@@ -81,25 +81,25 @@
 		const tz = data.tz;
 		let lastDate = todayLocal(tz);
 		const sync = () => {
-			if (document.visibilityState !== "visible") return;
+			if (document.visibilityState !== 'visible') return;
 			const next = todayLocal(tz);
 			if (next !== lastDate) {
 				lastDate = next;
 				void refreshAll();
 			}
 		};
-		document.addEventListener("visibilitychange", sync);
-		window.addEventListener("focus", sync);
+		document.addEventListener('visibilitychange', sync);
+		window.addEventListener('focus', sync);
 		const id = setInterval(sync, 60_000);
 		return () => {
-			document.removeEventListener("visibilitychange", sync);
-			window.removeEventListener("focus", sync);
+			document.removeEventListener('visibilitychange', sync);
+			window.removeEventListener('focus', sync);
 			clearInterval(id);
 		};
 	});
 
 	$effect(() => {
-		if (!("serviceWorker" in navigator)) return;
+		if (!('serviceWorker' in navigator)) return;
 		const serviceWorker = navigator.serviceWorker;
 		let hadController = serviceWorker.controller !== null;
 		const reloadOnControllerChange = () => {
@@ -110,9 +110,9 @@
 			window.location.reload();
 		};
 
-		serviceWorker.addEventListener("controllerchange", reloadOnControllerChange);
+		serviceWorker.addEventListener('controllerchange', reloadOnControllerChange);
 		return () => {
-			serviceWorker.removeEventListener("controllerchange", reloadOnControllerChange);
+			serviceWorker.removeEventListener('controllerchange', reloadOnControllerChange);
 		};
 	});
 </script>
@@ -133,7 +133,7 @@
 		{#each links as [href, label] (href)}
 			<a {href} class:active={isActive(href)}>{label}</a>
 		{/each}
-		<a href="/settings" class:active={isActive("/settings")}>Settings</a>
+		<a href="/settings" class:active={isActive('/settings')}>Settings</a>
 		<Button.Root type="button" class="logout" onclick={clearLocalSession}>Logout</Button.Root>
 	</nav>
 </header>

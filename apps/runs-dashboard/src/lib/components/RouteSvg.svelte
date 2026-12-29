@@ -21,8 +21,8 @@
 		const h = Math.max(maxLat - minLat, 1e-9);
 		const pad = 6;
 		const scale = (100 - 2 * pad) / Math.max(w, h);
-		const ox = pad + ((100 - 2 * pad) - w * scale) / 2;
-		const oy = pad + ((100 - 2 * pad) - h * scale) / 2;
+		const ox = pad + (100 - 2 * pad - w * scale) / 2;
+		const oy = pad + (100 - 2 * pad - h * scale) / 2;
 		return points
 			.map((p, i) => {
 				const x = ox + (p.lon - minLon) * cosLat * scale;
@@ -35,7 +35,15 @@
 
 {#if path}
 	<svg viewBox="0 0 100 100" class="route" role="img" aria-label="route trace">
-		<path d={path} fill="none" stroke="var(--accent)" stroke-width={strokeWidth} stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+		<path
+			d={path}
+			fill="none"
+			stroke="var(--accent)"
+			stroke-width={strokeWidth}
+			stroke-linejoin="round"
+			stroke-linecap="round"
+			vector-effect="non-scaling-stroke"
+		/>
 	</svg>
 {/if}
 

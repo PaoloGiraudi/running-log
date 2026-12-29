@@ -9,7 +9,7 @@
 	let {
 		options,
 		value = $bindable(),
-		label = 'View'
+		label = 'View',
 	}: {
 		options: Opt[];
 		value: string;
