@@ -220,7 +220,7 @@ describe("syncPendingRunPbs", () => {
       INSERT INTO run_tags (run_id, tag_id) VALUES (4, 1);
     `);
 
-    await expect(syncPendingRunPbs(db, "UTC")).resolves.toBe(4);
+    await expect(syncPendingRunPbs(db, "UTC", 10)).resolves.toBe(4);
 
     const pbs = sqlite
       .prepare("SELECT run_id, distance_m, time_s FROM personal_bests ORDER BY run_id")
@@ -228,7 +228,7 @@ describe("syncPendingRunPbs", () => {
     expect(pbs).toEqual([{ run_id: 3, distance_m: 5000, time_s: 1500 }]);
   });
 
-  it("processes all pending runs by default instead of a refresh batch", async () => {
+  it("processes at most one pending run per request by default", async () => {
     const { sqlite, db } = fixture();
     for (let id = 1; id <= 10; id++) {
       const day = String(id).padStart(2, "0");
@@ -240,7 +240,33 @@ describe("syncPendingRunPbs", () => {
         .run(id, `2026-01-${day}T10:00:00Z`);
     }
 
-    await expect(syncPendingRunPbs(db, "UTC")).resolves.toBe(10);
+    await expect(syncPendingRunPbs(db, "UTC")).resolves.toBe(1);
+    const pending = sqlite
+      .prepare("SELECT COUNT(*) AS n FROM runs WHERE pb_checked_at IS NULL")
+      .get() as { n: number };
+    expect(pending.n).toBe(9);
+
+    // The backlog drains across subsequent requests, newest first.
+    await expect(syncPendingRunPbs(db, "UTC")).resolves.toBe(1);
+    const checked = sqlite
+      .prepare("SELECT id FROM runs WHERE pb_checked_at IS NOT NULL ORDER BY id DESC")
+      .all() as { id: number }[];
+    expect(checked).toEqual([{ id: 10 }, { id: 9 }]);
+  });
+
+  it("drains the whole backlog when an explicit backfill limit is given", async () => {
+    const { sqlite, db } = fixture();
+    for (let id = 1; id <= 10; id++) {
+      const day = String(id).padStart(2, "0");
+      sqlite
+        .prepare(
+          `INSERT INTO runs (id, started_at, distance_m, duration_s, title)
+           VALUES (?, ?, 5000, 1500, 'Run')`,
+        )
+        .run(id, `2026-01-${day}T10:00:00Z`);
+    }
+
+    await expect(syncPendingRunPbs(db, "UTC", Number.POSITIVE_INFINITY)).resolves.toBe(10);
     const pending = sqlite
       .prepare("SELECT COUNT(*) AS n FROM runs WHERE pb_checked_at IS NULL")
       .get() as { n: number };

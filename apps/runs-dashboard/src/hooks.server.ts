@@ -2,7 +2,7 @@ import type { Handle } from "@sveltejs/kit/hooks";
 import { env } from "cloudflare:workers";
 import { authenticateRequest } from "#lib/server/access.js";
 import { requireDb } from "#lib/server/db.js";
-import { syncPendingRunPbs } from "#lib/server/pb-sync.js";
+import { PB_SYNC_PER_REQUEST, syncPendingRunPbs } from "#lib/server/pb-sync.js";
 import { getSettings } from "#lib/server/settings.js";
 
 // Every request is authenticated before the app runs.
@@ -27,9 +27,12 @@ export const handle: Handle = async ({ event, resolve }) => {
     env.DEFAULT_SHOE_TARGET_KM,
   );
 
-  // Pick up newly ingested/edited runs before any page load queries PBs.
+  // Pick up newly ingested/edited runs before any page load queries PBs. Keep
+  // this bounded per request: Cloudflare Workers have a small CPU budget per
+  // invocation, so a backlog drains over successive requests instead of
+  // parsing every pending GPX track (and failing the page) in one go.
   if (event.request.method === "GET") {
-    await syncPendingRunPbs(event.locals.db, event.locals.settings.tz);
+    await syncPendingRunPbs(event.locals.db, event.locals.settings.tz, PB_SYNC_PER_REQUEST);
   }
 
   const res = await resolve(event);
