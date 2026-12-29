@@ -1,14 +1,16 @@
 // Automatically detect each run's fastest standard-distance efforts. Pending
-// runs are processed in bounded chunks in a single page request (newest first)
-// so the PB tables settle in one refresh instead of shifting across requests.
-// Derived efforts live in personal_bests rows with source='auto'; manual rows
-// are never touched. Interval sessions and implausible efforts are skipped.
+// runs (newest first) are processed incrementally: each request analyses a
+// small bounded batch and commits each run in its own atomic batch, so a
+// backlog never exceeds the Worker CPU budget and progress survives a failure
+// part-way through. Derived efforts live in personal_bests rows with
+// source='auto'; manual rows are never touched. Interval sessions and
+// implausible efforts are skipped.
 
 import { parseGpxPoints } from "#lib/gpx.js";
 import {
   effortsArePlausible,
+  fastestEffortsFromPath,
   fastestEffortsFromStoredRun,
-  fastestEffortsFromTrack,
 } from "#lib/pb-efforts.js";
 import type { BestEffort } from "#lib/pb-efforts.js";
 import { standardPbLabel } from "#lib/pbs.js";
@@ -19,8 +21,16 @@ import { executeBatch, queryAll, type Statement } from "./db.js";
 import type { D1Database } from "./d1.js";
 import { isMockMode } from "./mode.js";
 
-/** Runs fetched/processed per database chunk within one sync request. */
-export const PB_SYNC_CHUNK = 8;
+/**
+ * Pending runs analysed per request by default. Cloudflare Workers on the free
+ * plan have a small CPU budget per invocation; parsing one GPX track is
+ * already a measurable share of it, so page requests do one run at a time and
+ * the backlog drains across subsequent requests.
+ */
+export const PB_SYNC_PER_REQUEST = 1;
+
+/** Runs fetched per D1 query when a caller explicitly asks for a larger batch. */
+const PB_SYNC_QUERY_CHUNK = 8;
 
 interface PendingRun {
   id: number;
@@ -91,7 +101,7 @@ function effortsForRun(run: PendingRun): BestEffort[] {
       const samples = routeSamples(pts);
       const total = samples[samples.length - 1];
       if (!isRunNumericallyCorrected(run.distance_m, run.duration_s, total.d, total.t)) {
-        efforts = fastestEffortsFromTrack(pts);
+        efforts = fastestEffortsFromPath(samples);
         return effortsArePlausible(efforts) ? efforts : [];
       }
     } catch {
@@ -103,23 +113,73 @@ function effortsForRun(run: PendingRun): BestEffort[] {
   return effortsArePlausible(efforts) ? efforts : [];
 }
 
+function toPendingRun(row: Record<string, unknown>): PendingRun {
+  return {
+    id: Number(row.id),
+    started_at: String(row.started_at),
+    distance_m: Number(row.distance_m),
+    duration_s: Number(row.duration_s),
+    splits: row.splits,
+    title: typeof row.title === "string" ? row.title : "",
+    gpx: typeof row.gpx === "string" ? row.gpx : null,
+    interval_tag: Number(row.interval_tag),
+  };
+}
+
+/**
+ * Analyse one pending run and materialise its automatic efforts as
+ * personal_bests rows in a single atomic batch. True when this call marked the
+ * run checked (false if another request got there first).
+ */
+async function syncPendingRun(db: D1Database, row: Record<string, unknown>, tz: string) {
+  const run = toPendingRun(row);
+  const efforts = effortsForRun(run);
+  const achievedOn = localDate(run.started_at, tz);
+  const now = new Date().toISOString();
+  const statements: Statement[] = [
+    {
+      sql: "DELETE FROM personal_bests WHERE source = 'auto' AND run_id = ?",
+      args: [run.id],
+    },
+  ];
+  for (const effort of efforts) {
+    const label = standardPbLabel(effort.distance_m);
+    if (!label) continue;
+    statements.push({
+      sql: `INSERT INTO personal_bests
+              (distance_m, label, time_s, achieved_on, run_id, notes, created_at, source)
+            VALUES (?, ?, ?, ?, ?, NULL, ?, 'auto')`,
+      args: [effort.distance_m, label, effort.time_s, achievedOn, run.id, now],
+    });
+  }
+  const updateIndex = statements.length;
+  statements.push({
+    sql: "UPDATE runs SET pb_checked_at = ? WHERE id = ? AND pb_checked_at IS NULL",
+    args: [now, run.id],
+  });
+
+  const results = await executeBatch(db, statements);
+  return Number(results[updateIndex]?.meta?.changes ?? 0) > 0;
+}
+
 /**
  * Analyse pending runs newest first and materialise their automatic efforts as
- * personal_bests rows. Processes all pending runs by default, in bounded
- * chunks, so callers see a complete result after one request. Returns how many
- * runs were checked.
+ * personal_bests rows. Defaults to a small per-request budget
+ * (`PB_SYNC_PER_REQUEST`); callers may pass a larger limit for explicit
+ * backfills. Each run is committed on its own, so one failure cannot discard
+ * progress on runs already processed. Returns how many runs were checked.
  */
 export async function syncPendingRunPbs(
   db: D1Database,
   tz: string,
-  limit = Number.POSITIVE_INFINITY,
+  limit = PB_SYNC_PER_REQUEST,
 ): Promise<number> {
   if (isMockMode() || limit <= 0) return 0;
 
   let processed = 0;
   let synced = 0;
   while (processed < limit) {
-    const chunkSize = Math.min(PB_SYNC_CHUNK, limit - processed);
+    const chunkSize = Math.min(PB_SYNC_QUERY_CHUNK, limit - processed);
     const pending = await queryAll<Record<string, unknown>>(
       db,
       `SELECT r.id, r.started_at, r.distance_m, r.duration_s, r.splits,
@@ -136,48 +196,10 @@ export async function syncPendingRunPbs(
     );
     if (pending.length === 0) break;
 
-    const now = new Date().toISOString();
-    const statements: Statement[] = [];
-    const updateIndexes: number[] = [];
     for (const row of pending) {
-      const run: PendingRun = {
-        id: Number(row.id),
-        started_at: String(row.started_at),
-        distance_m: Number(row.distance_m),
-        duration_s: Number(row.duration_s),
-        splits: row.splits,
-        title: typeof row.title === "string" ? row.title : "",
-        gpx: typeof row.gpx === "string" ? row.gpx : null,
-        interval_tag: Number(row.interval_tag),
-      };
-      const efforts = effortsForRun(run);
-      const achievedOn = localDate(run.started_at, tz);
-      statements.push({
-        sql: "DELETE FROM personal_bests WHERE source = 'auto' AND run_id = ?",
-        args: [run.id],
-      });
-      for (const effort of efforts) {
-        const label = standardPbLabel(effort.distance_m);
-        if (!label) continue;
-        statements.push({
-          sql: `INSERT INTO personal_bests
-                  (distance_m, label, time_s, achieved_on, run_id, notes, created_at, source)
-                VALUES (?, ?, ?, ?, ?, NULL, ?, 'auto')`,
-          args: [effort.distance_m, label, effort.time_s, achievedOn, run.id, now],
-        });
-      }
-      updateIndexes.push(statements.length);
-      statements.push({
-        sql: "UPDATE runs SET pb_checked_at = ? WHERE id = ? AND pb_checked_at IS NULL",
-        args: [now, run.id],
-      });
+      if (await syncPendingRun(db, row, tz)) synced++;
+      processed++;
     }
-
-    const results = await executeBatch(db, statements);
-    for (const index of updateIndexes) {
-      if (Number(results[index]?.meta?.changes ?? 0) > 0) synced++;
-    }
-    processed += pending.length;
     if (pending.length < chunkSize) break;
   }
   return synced;

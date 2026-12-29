@@ -127,10 +127,12 @@ deletes runs.
   - create + edit; ingest only reads the default shoe), `personal_bests` via
     the /pbs page (`src/lib/server/pb-mutations.ts` - create + correct manual
     rows) and the automatic detector (`src/lib/server/pb-sync.ts` - analyses
-    all unchecked runs in bounded chunks during one page request, using
-    moving-time fastest windows from GPX or entered splits, skips interval
-    sessions and impossible efforts, and writes `source='auto'` rows keyed to
-    the run; editing an auto row promotes it to manual), and `settings`
+    a bounded number of unchecked runs per request, one by default, committing
+    each run atomically so a backlog drains across requests without exceeding
+    Worker CPU limits; uses moving-time fastest windows from GPX or entered
+    splits, skips interval sessions and impossible efforts, and writes
+    `source='auto'` rows keyed to the run; editing an auto row promotes it to
+    manual), and `settings`
     (name/timezone/shoe target). PB history tables show at most three rows per distance,
     always including the current record. `shoes.is_default` is the
     one pair assigned to new ingest runs (checkbox on the Shoes page; the
