@@ -159,7 +159,10 @@ deletes runs.
   503; a missing or invalid token returns 403.
 - `hooks.server.ts` resolves the binding, the identity and the settings row
   before any load runs, so loaders use `locals.settings.tz` directly.
-- Logout is `/logout`, which redirects to the Access logout endpoint.
+- Logout clears local caches/service workers in the layout and navigates
+  directly to the Access team logout URL passed as `data.logoutUrl` (a `<form>`
+  POST redirect would be blocked by CSP `form-action 'self'` in production).
+  In local dev there is no Access URL, so it navigates to `/`.
 - `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` live under `vars` in the rendered
   `wrangler.jsonc` (tracked neutral defaults are in `wrangler.template.jsonc`).
   They are public identifiers, not secrets; `pnpm run setup` or
