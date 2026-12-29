@@ -15,9 +15,9 @@ export default defineConfig({
       adapter: adapter(),
 
       // CSRF: the default same-origin check is kept. The app is served from a
-      // custom domain behind Access, and the only POST endpoints are
-      // /settings and /logout (SvelteKit checks Origin against the request
-      // URL, which matches on a custom domain). No wildcard.
+      // custom domain behind Access, and the only POST endpoint is /settings
+      // (SvelteKit checks Origin against the request URL, which matches on a
+      // custom domain). No wildcard.
       csp: {
         mode: "auto",
         directives: {
