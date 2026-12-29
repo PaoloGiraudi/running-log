@@ -22,8 +22,8 @@ import type {
 
 // All queries project explicit columns and take the D1 binding as their first
 // argument; nothing here is module-global. The runs.gpx blob is fetched only
-// by runGpx() for the run detail page and by pb-sync in bounded chunks for PB
-// detection - see the AGENTS.md convention.
+// by runGpx() for the run detail page and by pb-sync one pending run at a time
+// for PB detection - see the AGENTS.md convention.
 
 // SQLite columns are scalar, but a raw D1 row value is `unknown` (it could be
 // a blob). These narrow a field to a primitive instead of `String(value)`,

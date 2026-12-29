@@ -196,9 +196,9 @@ per distance = `MIN(time_s)`; use `v_current_pbs`. Columns: `id`,
 run and replaced when that run is rechecked (editing an automatic row promotes
 it to a manual correction). Interval sessions (tagged, titled, or detected from
 the track) and physically implausible efforts are ignored. The dashboard
-analyses every unchecked run in bounded chunks during one page request, so
-`run_id` links an automatic effort to its run and the PB tables settle after
-one refresh.
+analyses a bounded batch of unchecked runs per request (one by default),
+committing each run atomically so a backlog drains across requests without
+exceeding Worker CPU limits, and `run_id` links an automatic effort to its run.
 
 ### `settings`
 
