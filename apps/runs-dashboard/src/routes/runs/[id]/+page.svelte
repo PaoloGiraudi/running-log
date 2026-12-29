@@ -93,104 +93,106 @@
 				</dl>
 
 				<div class="table-wrap">
-				<Table.Root aria-label="Intervals" keyboardNavigation="row" class="phases data-table">
-					<Table.Header>
-						<Table.Row>
-							<Table.Column id="phase" rowHeader textValue="Phase">
-								<Table.ColumnHeaderCell>Phase</Table.ColumnHeaderCell>
-							</Table.Column>
-							<Table.Column id="time" textValue="Time">
-								<Table.ColumnHeaderCell>Time</Table.ColumnHeaderCell>
-							</Table.Column>
-							<Table.Column id="dist" textValue="Dist">
-								<Table.ColumnHeaderCell class="dist">Dist</Table.ColumnHeaderCell>
-							</Table.Column>
-							<Table.Column id="pace" textValue="Pace">
-								<Table.ColumnHeaderCell>Pace</Table.ColumnHeaderCell>
-							</Table.Column>
-						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#each data.intervals.rows as row, i (row.label + ':' + i)}
-							<Table.Row
-								id={`interval-${i}`}
-								class={row.kind === 'rest'
-									? 'rest'
-									: row.kind === 'warmup' || row.kind === 'cooldown'
-										? 'muted-phase'
-										: undefined}
-							>
-								<Table.Cell class="phase-name">{row.label}</Table.Cell>
-								<Table.Cell>{row.time}</Table.Cell>
-								<Table.Cell class="dist">{row.dist}</Table.Cell>
-								<Table.Cell>{row.pace}</Table.Cell>
+					<Table.Root aria-label="Intervals" keyboardNavigation="row" class="phases data-table">
+						<Table.Header>
+							<Table.Row>
+								<Table.Column id="phase" rowHeader textValue="Phase">
+									<Table.ColumnHeaderCell>Phase</Table.ColumnHeaderCell>
+								</Table.Column>
+								<Table.Column id="time" textValue="Time">
+									<Table.ColumnHeaderCell>Time</Table.ColumnHeaderCell>
+								</Table.Column>
+								<Table.Column id="dist" textValue="Dist">
+									<Table.ColumnHeaderCell class="dist">Dist</Table.ColumnHeaderCell>
+								</Table.Column>
+								<Table.Column id="pace" textValue="Pace">
+									<Table.ColumnHeaderCell>Pace</Table.ColumnHeaderCell>
+								</Table.Column>
 							</Table.Row>
-						{/each}
-					</Table.Body>
-				</Table.Root>
+						</Table.Header>
+						<Table.Body>
+							{#each data.intervals.rows as row, i (row.label + ':' + i)}
+								<Table.Row
+									id={`interval-${i}`}
+									class={
+										row.kind === 'rest'
+											? 'rest'
+											: row.kind === 'warmup' || row.kind === 'cooldown'
+												? 'muted-phase'
+												: undefined
+									}
+								>
+									<Table.Cell class="phase-name">{row.label}</Table.Cell>
+									<Table.Cell>{row.time}</Table.Cell>
+									<Table.Cell class="dist">{row.dist}</Table.Cell>
+									<Table.Cell>{row.pace}</Table.Cell>
+								</Table.Row>
+							{/each}
+						</Table.Body>
+					</Table.Root>
 				</div>
 			</section>
 		{:else if hasSplits && data.splitTable}
 			<section class="chapter">
 				<div class="table-wrap">
-				<Table.Root aria-label="Splits" keyboardNavigation="row" class="splits data-table">
-					<Table.Header>
-						<Table.Row>
-							<Table.Column id="km" rowHeader textValue="Km">
-								<Table.ColumnHeaderCell class="km">Km</Table.ColumnHeaderCell>
-							</Table.Column>
-							<Table.Column id="time" textValue="Time">
-								<Table.ColumnHeaderCell>Time</Table.ColumnHeaderCell>
-							</Table.Column>
-							<Table.Column id="total" textValue="Total">
-								<Table.ColumnHeaderCell class="total">Total</Table.ColumnHeaderCell>
-							</Table.Column>
-							<Table.Column id="pace" textValue="Pace">
-								<Table.ColumnHeaderCell>Pace</Table.ColumnHeaderCell>
-							</Table.Column>
-							{#if hasElevation}
-								<Table.Column id="elevation" textValue="Elevation">
-									<Table.ColumnHeaderCell class="elev">Elevation</Table.ColumnHeaderCell>
+					<Table.Root aria-label="Splits" keyboardNavigation="row" class="splits data-table">
+						<Table.Header>
+							<Table.Row>
+								<Table.Column id="km" rowHeader textValue="Km">
+									<Table.ColumnHeaderCell class="km">Km</Table.ColumnHeaderCell>
 								</Table.Column>
-							{/if}
-						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#each data.splitTable.rows as split, i (i)}
-							<Table.Row
-								id={`split-${i}`}
-								class={split.fastest ? 'fastest' : split.slowest ? 'slowest' : undefined}
-							>
-								<Table.Cell class="km">{split.km}</Table.Cell>
-								<Table.Cell>{split.time}</Table.Cell>
-								<Table.Cell class="total">{split.total}</Table.Cell>
-								<Table.Cell class="pace">
-									<div class="pace-cell">
-										<Progress.Root
-											value={split.paceRatio * 100}
-											max={100}
-											aria-label="Pace comparison"
-											class="pace-progress"
-										>
-											<Progress.Track class="pace-track">
-												<Progress.Indicator class="pace-fill" />
-											</Progress.Track>
-										</Progress.Root>
-										<span class="pace-text">{split.pace.replace('/km', '')}</span>
-									</div>
-								</Table.Cell>
+								<Table.Column id="time" textValue="Time">
+									<Table.ColumnHeaderCell>Time</Table.ColumnHeaderCell>
+								</Table.Column>
+								<Table.Column id="total" textValue="Total">
+									<Table.ColumnHeaderCell class="total">Total</Table.ColumnHeaderCell>
+								</Table.Column>
+								<Table.Column id="pace" textValue="Pace">
+									<Table.ColumnHeaderCell>Pace</Table.ColumnHeaderCell>
+								</Table.Column>
 								{#if hasElevation}
-									<Table.Cell class="elev">
-										<span class="elev-values">
-											<span class="elev-gain">↑ {split.gain}</span>
-											<span class="elev-loss">↓ {split.loss}</span>
-										</span>
-									</Table.Cell>
+									<Table.Column id="elevation" textValue="Elevation">
+										<Table.ColumnHeaderCell class="elev">Elevation</Table.ColumnHeaderCell>
+									</Table.Column>
 								{/if}
 							</Table.Row>
-						{/each}
-					</Table.Body>
-				</Table.Root>
+						</Table.Header>
+						<Table.Body>
+							{#each data.splitTable.rows as split, i (i)}
+								<Table.Row
+									id={`split-${i}`}
+									class={split.fastest ? 'fastest' : split.slowest ? 'slowest' : undefined}
+								>
+									<Table.Cell class="km">{split.km}</Table.Cell>
+									<Table.Cell>{split.time}</Table.Cell>
+									<Table.Cell class="total">{split.total}</Table.Cell>
+									<Table.Cell class="pace">
+										<div class="pace-cell">
+											<Progress.Root
+												value={split.paceRatio * 100}
+												max={100}
+												aria-label="Pace comparison"
+												class="pace-progress"
+											>
+												<Progress.Track class="pace-track">
+													<Progress.Indicator class="pace-fill" />
+												</Progress.Track>
+											</Progress.Root>
+											<span class="pace-text">{split.pace.replace('/km', '')}</span>
+										</div>
+									</Table.Cell>
+									{#if hasElevation}
+										<Table.Cell class="elev">
+											<span class="elev-values">
+												<span class="elev-gain">↑ {split.gain}</span>
+												<span class="elev-loss">↓ {split.loss}</span>
+											</span>
+										</Table.Cell>
+									{/if}
+								</Table.Row>
+							{/each}
+						</Table.Body>
+					</Table.Root>
 				</div>
 			</section>
 		{/if}
@@ -204,13 +206,17 @@
 
 		<nav class="pager" aria-label="run navigation">
 			{#if data.prev_id}
-				<a class="pager-link" href="/runs/{data.prev_id}"><span aria-hidden="true">←</span> Older</a>
+				<a class="pager-link" href="/runs/{data.prev_id}">
+					<span aria-hidden="true">←</span> Older
+				</a>
 			{:else}
 				<span class="pager-link disabled"><span aria-hidden="true">←</span> Older</span>
 			{/if}
 			<a class="pager-link center" href="/runs">All runs</a>
 			{#if data.next_id}
-				<a class="pager-link" href="/runs/{data.next_id}">Newer <span aria-hidden="true">→</span></a>
+				<a class="pager-link" href="/runs/{data.next_id}">
+					Newer <span aria-hidden="true">→</span>
+				</a>
 			{:else}
 				<span class="pager-link disabled">Newer <span aria-hidden="true">→</span></span>
 			{/if}
@@ -221,7 +227,6 @@
 </div>
 
 <style>
-
 	.run {
 		--run-gutter: clamp(1.25rem, 5vw, 4.5rem);
 		--run-gap: clamp(2rem, 4.5vw, 5rem);
@@ -237,7 +242,6 @@
 		max-width: 48rem;
 		padding-block: clamp(2rem, 4vw, 3.5rem) var(--sp-7);
 	}
-
 
 	.run-head {
 		display: grid;
@@ -369,7 +373,6 @@
 		color: var(--fg-faint);
 	}
 
-
 	.figures {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -379,7 +382,6 @@
 		border-top: var(--border-w) solid var(--border-strong);
 		border-bottom: var(--border-w) solid var(--border);
 	}
-
 
 	.table-wrap {
 		overflow-x: auto;
@@ -496,7 +498,6 @@
 		color: var(--fg-muted);
 	}
 
-
 	.notes h2 {
 		margin-bottom: var(--sp-3);
 	}
@@ -510,7 +511,6 @@
 		line-height: 1.45;
 		text-wrap: pretty;
 	}
-
 
 	.pager {
 		display: flex;
@@ -542,7 +542,6 @@
 		color: var(--fg-faint);
 		cursor: default;
 	}
-
 
 	@media (max-width: 900px) {
 		.run {

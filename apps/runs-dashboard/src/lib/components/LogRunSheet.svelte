@@ -27,7 +27,7 @@
 
 	let {
 		log,
-		error
+		error,
 	}: {
 		log: LogOptions;
 		error?: string | null;
@@ -59,8 +59,8 @@
 		{ id: '', label: 'No shoes' },
 		...log.shoes.map((option) => ({
 			id: String(option.id),
-			label: `${option.label}${option.retired ? ' (retired)' : ''}`
-		}))
+			label: `${option.label}${option.retired ? ' (retired)' : ''}`,
+		})),
 	]);
 
 	// A failure arrives as the page's action data; keep it visible until the
@@ -146,7 +146,8 @@
 					// strand the modal open over a saved form. A failure stays
 					// open with the error in the sticky footer and the typed values.
 					if (result.type === 'failure') {
-						shownError = (result.data as { error?: string } | undefined)?.error ?? 'Could not save the run';
+						shownError =
+							(result.data as { error?: string } | undefined)?.error ?? 'Could not save the run';
 						moreOpen = true;
 					} else {
 						shownError = null;
@@ -161,7 +162,9 @@
 			}}
 		>
 			{#if log.mock}
-				<p class="mock-note">Mock data: edits live in memory and reset when the dev server restarts</p>
+				<p class="mock-note">
+					Mock data: edits live in memory and reset when the dev server restarts
+				</p>
 			{/if}
 
 			<div class="field-grid">
@@ -297,8 +300,16 @@
 							/>
 						</div>
 
-						<Checkbox.Root class="check" name="race" value="1" bind:checked={race} aria-label="Race">
-							<Checkbox.Indicator class="check-box" aria-hidden="true" forceMount>✓</Checkbox.Indicator>
+						<Checkbox.Root
+							class="check"
+							name="race"
+							value="1"
+							bind:checked={race}
+							aria-label="Race"
+						>
+							<Checkbox.Indicator class="check-box" aria-hidden="true" forceMount>
+								✓
+							</Checkbox.Indicator>
 							<span>Race</span>
 						</Checkbox.Root>
 					</div>

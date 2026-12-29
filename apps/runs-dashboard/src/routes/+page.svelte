@@ -20,19 +20,19 @@
 	let offsets = $state<{ week: number; month: number; year: number }>({
 		week: 0,
 		month: 0,
-		year: 0
+		year: 0,
 	});
 
 	const opts = [
 		{ value: 'week', label: 'Week' },
 		{ value: 'month', label: 'Month' },
 		{ value: 'year', label: 'Year' },
-		{ value: 'all', label: 'All' }
+		{ value: 'all', label: 'All' },
 	];
 
 	const today = $derived(todayLocal(data.tz));
 	const firstRunDate = $derived(
-		data.runs.length ? localDate(data.runs[0].started_at, data.tz) : today
+		data.runs.length ? localDate(data.runs[0].started_at, data.tz) : today,
 	);
 
 	function minOff(p: 'week' | 'month' | 'year'): number {

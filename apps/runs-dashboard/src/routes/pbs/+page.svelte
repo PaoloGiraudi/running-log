@@ -13,11 +13,7 @@
 <Page>
 	<div class="head-row">
 		<PageHeader title="Personal bests" />
-		<PbSheet
-			mode="add"
-			formOptions={data.formOptions}
-			error={form?.error}
-		/>
+		<PbSheet mode="add" formOptions={data.formOptions} error={form?.error} />
 	</div>
 	<section class="section">
 		<h2 class="section-title">Current</h2>
@@ -80,7 +76,7 @@
 													label: group.label,
 													time: e.time,
 													achieved_on: e.achieved_on,
-													notes: e.notes
+													notes: e.notes,
 												}}
 												formOptions={data.formOptions}
 												error={form?.error}

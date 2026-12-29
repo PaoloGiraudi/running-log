@@ -4,10 +4,7 @@
 	import type { ActionData, PageData } from './$types';
 	import Page from '#lib/components/Page.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import {
-		MAX_SHOE_TARGET_KM,
-		MIN_SHOE_TARGET_KM
-	} from '#lib/shoes.js';
+	import { MAX_SHOE_TARGET_KM, MIN_SHOE_TARGET_KM } from '#lib/shoes.js';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>

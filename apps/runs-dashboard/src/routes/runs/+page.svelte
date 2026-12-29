@@ -32,19 +32,19 @@
 
 	const yearItems = $derived([
 		{ id: '', label: 'All years' },
-		...data.options.years.map((y) => ({ id: String(y), label: String(y) }))
+		...data.options.years.map((y) => ({ id: String(y), label: String(y) })),
 	]);
 	const shoeItems = $derived([
 		{ id: '', label: 'All shoes' },
-		...data.options.shoes.map((s) => ({ id: String(s.id), label: s.label }))
+		...data.options.shoes.map((s) => ({ id: String(s.id), label: s.label })),
 	]);
 	const sourceItems = $derived([
 		{ id: '', label: 'All sources' },
-		...data.options.sources.map((s) => ({ id: s, label: s.replaceAll('_', ' ') }))
+		...data.options.sources.map((s) => ({ id: s, label: s.replaceAll('_', ' ') })),
 	]);
 	const tagItems = $derived([
 		{ id: '', label: 'All tags' },
-		...data.options.tags.map((t) => ({ id: t.name, label: `${t.name} (${t.runs})` }))
+		...data.options.tags.map((t) => ({ id: t.name, label: `${t.name} (${t.runs})` })),
 	]);
 
 	async function submitFilters() {
@@ -57,7 +57,7 @@
 			data.filters.shoeId !== null ||
 			data.filters.race ||
 			data.filters.tag !== null ||
-			data.filters.source !== null
+			data.filters.source !== null,
 	);
 
 	function pageHref(page: number): string {

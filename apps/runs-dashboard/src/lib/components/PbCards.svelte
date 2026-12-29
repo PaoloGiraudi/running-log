@@ -71,5 +71,4 @@
 	.date a:hover {
 		color: var(--accent);
 	}
-
 </style>

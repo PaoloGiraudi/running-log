@@ -28,14 +28,13 @@
 				doubleClickZoom: true,
 				wheelDebounceTime: 60,
 				wheelPxPerZoomLevel: 90,
-				preferCanvas: true
+				preferCanvas: true,
 			});
 			if (desktop.matches) L.control.zoom({ position: 'topright' }).addTo(map);
 
 			L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 				maxZoom: 19,
-				attribution:
-					'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 			}).addTo(map);
 
 			const latlngs = points.map((p) => [p.lat, p.lon] as [number, number]);
@@ -56,14 +55,14 @@
 				weight: 9,
 				opacity: 0.85,
 				lineCap: 'round',
-				lineJoin: 'round'
+				lineJoin: 'round',
 			}).addTo(map);
 			const line = L.polyline(latlngs, {
 				color: accent,
 				weight: 3.5,
 				opacity: 0.95,
 				lineCap: 'round',
-				lineJoin: 'round'
+				lineJoin: 'round',
 			}).addTo(map);
 
 			L.circleMarker(latlngs[0], {
@@ -71,20 +70,21 @@
 				color: bg,
 				weight: 2.5,
 				fillColor: accentDim,
-				fillOpacity: 1
+				fillOpacity: 1,
 			}).addTo(map);
 			L.circleMarker(latlngs[latlngs.length - 1], {
 				radius: 5.5,
 				color: bg,
 				weight: 2.5,
 				fillColor: accent,
-				fillOpacity: 1
+				fillOpacity: 1,
 			}).addTo(map);
 
-			map.fitBounds(line.getBounds(),
+			map.fitBounds(
+				line.getBounds(),
 				desktop.matches
 					? { paddingTopLeft: [112, 56], paddingBottomRight: [44, 44] }
-					: { paddingTopLeft: [38, 104], paddingBottomRight: [34, 34] }
+					: { paddingTopLeft: [38, 104], paddingBottomRight: [34, 34] },
 			);
 
 			requestAnimationFrame(() => map?.invalidateSize());

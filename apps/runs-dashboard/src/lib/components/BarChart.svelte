@@ -10,7 +10,7 @@
 	let {
 		data,
 		height = 220,
-		fmt = (v: number): string => String(v)
+		fmt = (v: number): string => String(v),
 	}: {
 		data: Bar[];
 		height?: number;

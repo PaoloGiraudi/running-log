@@ -14,7 +14,7 @@
 		purchasedOn = null,
 		retiredOn = null,
 		notes = null,
-		actions
+		actions,
 	}: {
 		label: string;
 		km: number;
@@ -37,8 +37,8 @@
 		[
 			usedLabel ? `Last used ${usedLabel}` : null,
 			retiredLabel ? `Retired ${retiredLabel}` : null,
-			boughtLabel ? `Bought ${boughtLabel}` : null
-		].filter((part): part is string => part != null)
+			boughtLabel ? `Bought ${boughtLabel}` : null,
+		].filter((part): part is string => part != null),
 	);
 </script>
 
